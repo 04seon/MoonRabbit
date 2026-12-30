@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>달토끼 포장마차</title>
-<meta name="claude:search" content="지구에 떨어진 달토끼들이 고향으로 돌아갈 로켓값을 버는 3D 떡국 포장마차 게임. 토끼를 움직여 쌀을 거두고 떡방아로 떡을 찧고, 도마에서 썰어 냄비에 넣어 떡국을 끓여 팔고, 애호박 밭과 닭장을 열고, 알바토끼를 고용해 키우고 레일을 깐다. Arcade idle tycoon, stacking game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="지구에 떨어진 달토끼들이 고향으로 돌아갈 로켓값을 버는 3D 떡국 포장마차 게임. 토끼를 움직여 쌀을 거두고 떡방아로 떡을 찧고, 도마에서 썰어 냄비에 넣어 떡국을 끓여 팔고, 애호박·당근·김자반·지단 고명을 썰고 볶아 올리고, 알바토끼를 고용해 키우고 레일을 깐다. Arcade idle tycoon, stacking game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 :root{--per:#e4512f;--ink:#3a2018;--cream:#fff6e2;--moon:#ffd968;--green:#2f8f4e}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{touch-action:none}
 body{margin:0;color-scheme:light;background:#93c66c;color:var(--ink);font:16px/1.45 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--per);outline-offset:2px}
@@ -18,213 +19,468 @@ button:focus-visible{outline:3px solid var(--per);outline-offset:2px}
 #hud{position:fixed;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:12px 14px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .j{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
-#trip{background:var(--cream);border-radius:18px;padding:9px 14px 11px;width:min(330px,56vw);box-shadow:0 4px 0 rgba(58,32,24,.22)}
-#trip h1{font-size:18px;line-height:1.15;margin:0 0 7px;font-weight:400}
-.bar{height:14px;border-radius:7px;background:#ead6b4;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--per);border-radius:7px;transition:width .3s}
-#steps{display:flex;justify-content:space-between;font-size:13px;margin-top:5px;color:#93735f;gap:6px;white-space:nowrap}
-#steps b{color:var(--per)}
-#cash{background:var(--ink);color:#fff;border-radius:18px;padding:8px 16px;font-size:clamp(20px,5vw,27px);line-height:1.2;white-space:nowrap;box-shadow:0 4px 0 rgba(58,32,24,.22)}
-#hint{grid-row:2;justify-self:center;align-self:end;background:rgba(58,32,24,.86);color:#fff;border-radius:16px;padding:8px 16px;text-align:center;max-width:460px;word-break:keep-all}
+#trip{background:var(--cream);border-radius:20px;padding:8px 11px 9px;box-shadow:0 4px 0 rgba(58,32,24,.22);pointer-events:auto;text-align:left;animation:drop .4s;flex:none;line-height:1.35}
+@keyframes drop{0%{opacity:0;transform:translateY(-8px)}}
+#name{font-size:18px;line-height:1.2;margin:0 2px 6px}#row5{display:flex;gap:7px}
+.st{--d:46px;--p:0%;width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;flex:none;font-size:calc(var(--d)*.37);line-height:1;color:#9b8460;background:radial-gradient(closest-side,var(--cream) 82%,transparent 84%),conic-gradient(#f0b429 var(--p),#e4d2ad 0)}
+.st.on{color:#c8281e;background:#fff3e6;border:calc(var(--d)*.06) solid #c8281e;box-shadow:inset 0 0 0 calc(var(--d)*.035) #fff3e6,inset 0 0 0 calc(var(--d)*.06) #c8281e;transform:rotate(-9deg)}
+#steps{display:flex;justify-content:space-between;font-size:14px;color:#93735f;gap:6px;white-space:nowrap}
+#steps{align-items:center}#steps button{background:none;padding:0 6px;min-height:40px}#steps .now{color:var(--per);font-weight:700}
+#menu{margin-top:6px;padding-top:6px;border-top:2px dotted #dcc49c;font-size:13px;font-weight:600;word-break:keep-all}
+.side{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:0 1 auto}
+#cash{background:var(--ink);color:#fff;border-radius:18px;padding:8px 14px;font-size:clamp(23px,6.2vw,40px);line-height:1.15;white-space:nowrap;box-shadow:0 4px 0 rgba(58,32,24,.22);transform-origin:100% 50%;font-variant-numeric:tabular-nums}
+#pass{position:fixed;inset:0;background:rgba(40,20,16,.5);display:grid;place-items:center;padding:16px}
+#passC{background:var(--cream);border:7px solid #2f4a7a;border-radius:26px;box-shadow:0 8px 0 rgba(58,32,24,.3);padding:18px 20px 20px;width:min(390px,100%)}
+#passC h2{margin:0 0 8px;font-size:27px;font-weight:400;line-height:1.2;color:#2f4a7a;text-align:center}
+#page{list-style:none;margin:12px 0 16px;padding:12px 0 0;border-top:2px dotted #dcc49c;display:grid;gap:11px}
+#page li{display:flex;align-items:center;gap:14px;word-break:keep-all;line-height:1.35}#page .st{--d:56px}
+#page strong,#page small{display:block}#page small{font-size:14px;color:#7a6248}
+#passX{background:#2f4a7a;color:#fff;border-radius:16px;width:100%;min-height:50px;font-size:19px}
+#stampFx{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;pointer-events:none;animation:fade 2.1s both}
+#fxS{--d:min(200px,48vw);animation:stamp .42s cubic-bezier(.5,0,.9,.6) both}
+#fxT{background:var(--ink);color:#fff;border-radius:18px;padding:9px 20px;font-size:23px;animation:drop .3s .35s both}
+@keyframes stamp{0%{transform:scale(3) rotate(14deg);opacity:0}48%{transform:scale(.9) rotate(-9deg);opacity:1}70%{transform:scale(1.06) rotate(-9deg)}100%{transform:scale(1) rotate(-9deg)}}
+@keyframes fade{0%,86%{opacity:1}100%{opacity:0}}
+#gain{position:fixed;transform:translate(-50%,-100%);color:#ffe566;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none;line-height:1}
+#hint{grid-row:2;justify-self:center;align-self:start;margin-top:10px;background:rgba(58,32,24,.86);color:#fff;border-radius:16px;padding:8px 16px;text-align:center;max-width:460px;word-break:keep-all}
 .foot{grid-row:3;display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-.foot button{pointer-events:auto;background:var(--cream);border-radius:14px;padding:0 13px;font-size:14px}
+.ico{display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:16px;background:var(--cream);box-shadow:0 4px 0 rgba(58,32,24,.22)}
+.ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.foot .ico{pointer-events:auto}
+#opt{position:fixed;inset:0;background:rgba(40,20,16,.5);display:grid;place-items:center;padding:16px}
+#optC{background:#f3d9a8;border:7px solid #a8703f;border-radius:26px;box-shadow:inset 0 0 0 4px #ffeec9,0 8px 0 rgba(58,32,24,.3);padding:20px;width:min(350px,100%);display:grid;gap:16px}
+.row{display:flex;align-items:center;gap:14px}
+.row .ico{position:relative;flex:none;background:none;box-shadow:none}.row .ico svg{width:42px;height:42px}
+.row .off{opacity:.55}.row .off::after{content:"";position:absolute;left:3px;right:3px;top:24px;height:5px;border-radius:3px;background:var(--per);transform:rotate(-45deg)}
+.row.none{opacity:.35}
+.row input{-webkit-appearance:none;appearance:none;flex:1;height:44px;margin:0;background:none;cursor:pointer;--v:0%}
+.row input::-webkit-slider-runnable-track{height:18px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(90deg,#d8322f var(--v),#c9a878 var(--v))}
+.row input::-moz-range-track{height:12px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(90deg,#d8322f var(--v),#c9a878 var(--v))}
+.row input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:38px;margin-top:-13px;border-radius:9px;background:#ffeec9;border:3px solid var(--ink)}
+.row input::-moz-range-thumb{width:24px;height:32px;border-radius:9px;background:#ffeec9;border:3px solid var(--ink)}
+.row input:focus-visible{outline:3px solid var(--per);border-radius:10px}
+.end{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:3px dotted #c39a63;padding-top:16px;justify-items:center}
+.end div{display:grid;justify-items:center;gap:7px;font-size:14px;white-space:nowrap}.end .none{opacity:.4}
+#slotT{margin:-4px 0 0;text-align:center;font-size:14px}
+#no{background:none;width:100%;margin-top:6px}
 #stick{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff}
 #modal{position:fixed;inset:0;background:rgba(40,20,16,.62);display:grid;place-items:center;padding:16px}
 #card{background:var(--cream);border-radius:24px;padding:24px;width:min(400px,100%);text-align:center}
 #card svg{width:170px;height:120px}
+@media(min-width:860px){#hint{grid-row:auto;position:absolute;top:12px;left:356px;right:316px;margin:0 auto;width:fit-content}}
+@media(max-width:560px){#trip{padding:7px 9px 8px}#name{font-size:15px;margin-bottom:5px}#row5{gap:4px}#row5 .st{--d:30px;font-size:12px}#menu{font-size:12px}#card h2{font-size:27px;word-break:keep-all}}
 #card h2{font-size:32px;line-height:1.1;margin:6px 0 10px;font-weight:400}
 #card p{margin:0 0 18px;white-space:pre-line;word-break:keep-all}
 #go{background:var(--per);color:#fff;border-radius:16px;width:100%;min-height:52px;font-size:20px}
+/* 타이틀: 세로 화면은 위아래로, 가로 화면은 왼쪽에 모읍니다 */
+#title{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(52px,9vh,90px) 18px clamp(22px,5vh,48px)}
+#logo{margin:0;width:min(440px,92vw)}#logo svg{display:block;width:100%;overflow:visible}
+#modes{display:flex;flex-direction:column;gap:14px;width:min(380px,100%)}
+#modes button{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left;border-radius:22px;padding:11px 18px 12px;color:#fff;background:var(--per);box-shadow:0 6px 0 #a8341a}
+#modes button:active{transform:translateY(4px);box-shadow:0 2px 0 #a8341a}#modes button:focus-visible{outline-color:#fff}
+#modes svg{width:64px;height:48px;flex:none}#modes b{display:block;font-weight:400;font-size:28px;line-height:1.15}
+#modes small{display:block;font:600 14px/1.4 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+#modes #tDuo,#modes #tDuo:active{background:#3d5788;box-shadow:0 6px 0 #263a60;transform:none;cursor:default}#tDuo svg{opacity:.65}
+#toTitle{background:#a8703f;color:#fff;border-radius:16px;min-height:48px;font-size:18px}
+@media(min-aspect-ratio:1/1){#title{align-items:flex-start;justify-content:center;gap:clamp(12px,4vh,34px);padding:16px 0 16px clamp(20px,5vw,90px)}#logo{width:min(38vw,86vh,560px)}#modes{width:min(38vw,400px)}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){#logo{width:min(36vw,72vh)}#modes{gap:10px}#modes button{padding:4px 14px 6px}#modes svg{width:48px;height:36px}#modes b{font-size:21px}#modes small{font-size:12px}}
+.atTitle .top,.atTitle #hint,.atTitle #slotT,.atTitle #toTitle,.atTitle .end div:not(:last-child){display:none!important}.atTitle .end{grid-template-columns:1fr}
+.atTitle .foot{position:absolute;top:12px;right:14px;margin:0}
 [hidden]{display:none!important}
 </style>
 </head>
-<body>
+<body class="atTitle">
 <div id="view"></div>
 <div id="hud">
  <div class="top">
-  <div id="trip"><h1 class="j">달토끼 포장마차</h1><div class="bar"><i id="bar"></i></div><div id="steps"><b id="s0">포장마차</b><span id="s1">가게</span><span>프랜차이즈</span><span>달</span></div></div>
-  <div id="cash" class="j">0원</div>
+  <button id="trip" aria-label="달나라 여권 펼치기" hidden><div id="name" class="j">달토끼 포장마차</div><div id="row5"></div><div id="menu" hidden></div></button>
+  <div class="side"><div id="cash" class="j">0원</div></div>
  </div>
  <div id="hint" hidden></div>
- <div class="foot"><button id="mute">소리 켬</button><button id="reset">처음부터</button></div>
+
+ <div class="foot"><button id="gear" class="ico" aria-label="설정" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.2 2.8h3.6l.5 2.6 1.9.8 2.2-1.5 2.5 2.5-1.5 2.2.8 1.9 2.6.5v.4l-2.6 3-.8 1.9 1.5 2.2-2.5 2.5-2.2-1.5-1.9.8-.5 2.6h-3.6l-.5-2.6-1.9-.8-2.2 1.5-2.5-2.5 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.5-2.5 2.2 1.5 1.9-.8z"/></svg></button></div>
 </div>
+<div id="gain" class="j" hidden></div>
+<div id="title">
+ <h1 id="logo"><svg viewBox="0 0 600 340" role="img" aria-label="달토끼 포장마차"><circle cx="300" cy="168" r="150" fill="#ffd968"/><g fill="#f2c244"><circle cx="205" cy="92" r="17"/><circle cx="392" cy="82" r="11"/><circle cx="414" cy="118" r="20"/></g>
+  <g stroke="#3a2018" stroke-width="9"><ellipse cx="274" cy="48" rx="19" ry="54" fill="#fff" transform="rotate(-9 274 48)"/><ellipse cx="326" cy="48" rx="19" ry="54" fill="#fff" transform="rotate(9 326 48)"/></g><ellipse cx="274" cy="50" rx="8" ry="35" fill="#ffb3b3" transform="rotate(-9 274 50)"/><ellipse cx="326" cy="50" rx="8" ry="35" fill="#ffb3b3" transform="rotate(9 326 50)"/>
+  <g font-family="Jua,'Malgun Gothic',sans-serif" text-anchor="middle" stroke-linejoin="round" stroke="#3a2018"><text x="300" y="196" font-size="150" fill="#fff" stroke-width="26" paint-order="stroke">달토끼</text><text x="300" y="314" font-size="126" stroke-width="38">포장마차</text><text x="300" y="314" font-size="126" fill="#e4512f" stroke="#fff6e2" stroke-width="16" paint-order="stroke">포장마차</text></g></svg></h1>
+ <div id="modes">
+  <button id="tOpen" class="j" disabled><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#bun" x="16"/></svg><span><b>개업하기</b><small id="tOpenS">불러오는 중</small></span></button>
+  <button id="tDuo" class="j" disabled><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#bun" x="0"/><use href="#bun" x="32"/></svg><span><b>동업하기</b><small>친구와 함께 · 준비 중</small></span></button>
+ </div>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="bun"><ellipse cx="10.5" cy="14" rx="4.6" ry="13" fill="#fff" transform="rotate(-8 10.5 14)"/><ellipse cx="21.5" cy="14" rx="4.6" ry="13" fill="#fff" transform="rotate(8 21.5 14)"/><ellipse cx="10.5" cy="14" rx="1.9" ry="8.5" fill="#ffb3b3" transform="rotate(-8 10.5 14)"/><ellipse cx="21.5" cy="14" rx="1.9" ry="8.5" fill="#ffb3b3" transform="rotate(8 21.5 14)"/><ellipse cx="16" cy="34" rx="15" ry="13" fill="#fff"/><circle cx="11" cy="33" r="2" fill="#3a2018"/><circle cx="21" cy="33" r="2" fill="#3a2018"/><ellipse cx="7" cy="38" rx="2.6" ry="1.6" fill="#ffb3b3"/><ellipse cx="25" cy="38" rx="2.6" ry="1.6" fill="#ffb3b3"/></g></defs></svg>
+</div>
+<div id="pass" hidden><div id="passC" role="dialog" aria-modal="true" aria-labelledby="passT"><h2 class="j" id="passT">달나라 여권</h2><div id="steps"><button id="s0">포장마차</button><button id="s1">가게</button><span>프랜차이즈</span><span>달</span></div><ul id="page"></ul><button id="passX" class="j">닫기</button></div></div>
+<div id="stampFx" hidden><div id="fxS" class="st on j"></div><div id="fxT" class="j"></div></div>
+<div id="opt" hidden><div id="optC" role="dialog" aria-modal="true" aria-label="설정">
+ <div class="row"><button class="ico" id="b_bgm" aria-label="배경음악" title="배경음악"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><path d="M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="16" rx="3" ry="2.5" fill="currentColor"/></svg></button><input type="range" id="o_bgm" min="0" max="1" step=".05" aria-label="배경음악 크기"></div>
+ <div class="row"><button class="ico" id="b_sfx" aria-label="효과음" title="효과음"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4.5v-15L7 9z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></svg></button><input type="range" id="o_sfx" min="0" max="1" step=".05" aria-label="효과음 크기"></div>
+ <div class="row"><button class="ico" id="b_vib" aria-label="진동" title="진동"><svg viewBox="0 0 24 24"><rect x="7.5" y="3.5" width="9" height="17" rx="2"/><path d="M11 17.5h2M4.5 8v8M1.8 10v4M19.5 8v8M22.2 10v4"/></svg></button><input type="range" id="o_vib" min="0" max="1" step="1" aria-label="진동 켜기"></div>
+ <div class="end">
+  <div><button class="ico" id="saveB" aria-label="저장"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/></svg></button><span aria-hidden="true">저장</span></div>
+  <div><button class="ico" id="loadB" aria-label="불러오기"><svg viewBox="0 0 24 24"><path d="M3 19V5h6l2 2.5h10V19z"/><path d="M12 10.5v5M9.6 13.4l2.4 2.4 2.4-2.4"/></svg></button><span aria-hidden="true">불러오기</span></div>
+  <div><button class="ico" id="reset" aria-label="처음부터"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4 9"/><path d="M4 4v5h5"/></svg></button><span aria-hidden="true">처음부터</span></div>
+  <div><button class="ico" id="optX" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.5 7"/></svg></button><span aria-hidden="true">닫기</span></div>
+ </div><p id="slotT" role="status"></p><button id="toTitle" class="j">타이틀로</button>
+</div></div>
 <div id="stick" hidden><i></i></div>
-<div id="modal"><div id="card" role="dialog" aria-modal="true" aria-labelledby="mT">
+<div id="modal" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="mT">
  <svg viewBox="0 0 170 120" aria-hidden="true"><circle cx="85" cy="58" r="55" fill="#ffd968"/><circle cx="62" cy="38" r="9" fill="#f2c244"/><circle cx="112" cy="70" r="12" fill="#f2c244"/><circle cx="104" cy="28" r="5" fill="#f2c244"/><g stroke="#3a2018" stroke-width="2.5"><ellipse cx="74" cy="42" rx="8" ry="23" fill="#fff" transform="rotate(-9 74 42)"/><ellipse cx="96" cy="42" rx="8" ry="23" fill="#fff" transform="rotate(9 96 42)"/><path d="M50 119q0-24 35-24t35 24z" fill="#e4512f"/><ellipse cx="85" cy="79" rx="29" ry="25" fill="#fff"/></g><ellipse cx="74" cy="42" rx="3.5" ry="15" fill="#ffb3b3" transform="rotate(-9 74 42)"/><ellipse cx="96" cy="42" rx="3.5" ry="15" fill="#ffb3b3" transform="rotate(9 96 42)"/><circle cx="75" cy="77" r="3.6" fill="#3a2018"/><circle cx="95" cy="77" r="3.6" fill="#3a2018"/><ellipse cx="66" cy="86" rx="5" ry="3" fill="#ffb3b3"/><ellipse cx="104" cy="86" rx="5" ry="3" fill="#ffb3b3"/><path d="M80 84q5 5 10 0" fill="none" stroke="#3a2018" stroke-width="2.5" stroke-linecap="round"/></svg>
- <h2 class="j" id="mT"></h2><p id="mP"></p><button id="go" class="j"></button></div></div>
+ <h2 class="j" id="mT"></h2><p id="mP"></p><button id="go" class="j"></button><button id="no" hidden>취소</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const KEY='moon-rabbit-v2';
+/* 세이브는 모드마다 따로입니다. key는 자동 저장, slot은 설정 창에서 직접 저장하는 칸. open은 개업하기(혼자), duo는 동업하기(함께, 아직 없음) */
+const MODES={open:{key:'moon-rabbit-v2',slot:'moon-rabbit-slot'},duo:{key:'moon-rabbit-duo',slot:'moon-rabbit-duo-slot'}};
+let mode='open',atTitle=true,titleMix=1;
 
 /* ───────── 밸런스: 숫자는 여기서 고칩니다 (돈 단위: 원) ───────── */
-const PRICE={base:3000,z:1500,j:2500};            // 떡국 기본값, 애호박 추가, 지단 추가
+const PRICE={base:3000,z:1500,c:2000,k:2500,j:3500}; // 떡국 기본값에 애호박(z), 당근(c), 김자반(k), 지단(j)값을 더하고
+const MULT=[1,1.1,1.3,1.6,2];                     // 올린 고명 가짓수만큼 곱합니다 (0가지, 1가지, … 4가지)
 const CAPS=[6,14,30,60], SPEED=[4.6,5.8];         // 주인공이 드는 양, 걷는 속도
 const MAX_LV=5;                                   // 알바토끼 최고 단계. 아래 배열은 단계별 값(0은 고용 전)
-const MILL_T=[0,1.1,.75,.5,.34,.22], MILL_ME=.45; // 쌀 하나를 떡으로 찧는 시간(초), ME는 플레이어가 직접 할 때
-const CUT_T=[0,1.1,.75,.5,.34,.22], CUT_ME=.45;   // 가래떡 하나 써는 시간
-const COOK_T=[0,1.2,.8,.54,.36,.24], COOK_ME=.45; // 떡국 하나 끓이는 시간
-const HAUL_CAP=[0,6,10,16,26,40], HAUL_SPEED=[0,2.8,3.2,3.6,4,4.5]; // 논·밭·닭장토끼
-const SLICES=2, RICE_T=6, GROW_T=8, EGG_T=3.2, FRY_T=.8;    // 가래떡 하나가 떡국떡 몇 접시가 되는지
+/* 떡 하나가 떡국떡 2접시가 됩니다. 1단계에서는 떡방아·도마·솥이 거의 같은 빠르기라 앞에서부터 차례로 키우게 되고, 단계가 오를수록 앞쪽이 조금씩 빨라져 솥을 하나 더 놓을 만해집니다 */
+const MILL_T=[0,2,1.3,.86,.56,.34], MILL_ME=.5; // 쌀 하나를 떡으로 찧는 시간(초), ME는 플레이어가 직접 할 때
+const CUT_T=[0,1.95,1.27,.84,.55,.33], CUT_ME=.5; // 가래떡 하나 써는 시간
+const TOP_KEEP=10, RAW_KEEP=22;                   // 레일과 토끼가 다음 받침에 미리 채워 두는 양 (고명 종류마다 / 재료)
+const COOK_T=[0,.95,.66,.48,.35,.24], COOK_ME=.5; // 떡국 하나 끓이는 시간
+const PILE_MAX=40;                                // 떡, 떡국, 고명(종류마다)이 이만큼 쌓이면 앞 공정이 쉽니다
+const CHOP_T=[0,.85,.56,.36,.22,.13], CHOP_ME=.5;  // 고명 하나 써는 시간
+const FRY_T=[0,.62,.42,.28,.19,.12], FRY_ME=.5;   // 고명 하나 볶는(달걀은 부치는) 시간
+const HAUL_CAP=[0,6,10,16,26,40], HAUL_SPEED=[0,2.8,3.2,3.6,4,4.5]; // 운반토끼 한 마리가 드는 양, 운반토끼와 서빙토끼가 걷는 속도
+const TEAM_N=4;                                   // 운반토끼와 서빙토끼는 네 마리까지 늘린 다음, 네 마리를 한꺼번에 키웁니다
+const SLICES=2, CHOP_X=2, EGG_X=4;                // 가래떡 하나가 떡국떡 몇 접시, 채소 하나를 썰면 고명 몇 그릇분, 달걀 하나를 부치면 몇 그릇분
+const TIERS=[1,1.3,1.6,2];                        // 스프링클러·선풍기·닭 추가를 살 때마다 자라는 속도 배수
+const RICE_T=24, GROW_T=42, GIM_T=42;             // 물을 준 뒤 벼·채소가 자라는 시간, 김이 마르는 시간
+const CANS=[8,15,25], EGG_T=6, GUEST_T=2.4;             // 물 한 번 떠서 주는 포기 수(처음, 물뿌리개, 큰 물뿌리개), 닭 한 마리가 알 낳는 시간, 한 줄에 손님이 오는 간격
 // req: 먼저 있어야 하는 것. '#cut'은 칼토끼를 고용했는지를 뜻합니다
+/* 가게(홀): 자리 손님은 포장 손님보다 HALL_X 배를 냅니다. 그릇 수가 정해져 있어서 설거지가 밀리면 떡국을 못 냅니다 */
+const HALL_X=3, EAT_T=4, HALL_T=.9;               // 자리값 배수, 먹는 시간, 손님이 들어오는 간격
+const BOWLS=12, BOWLS_ADD=8, HALL_KEEP=10;        // 처음 그릇 수, 테이블을 늘릴 때마다 느는 그릇, 자리 손님 몫으로 떡국상에 남겨 두는 양
+const HALL_CAP=[0,3,5,8,12,16];                   // 서빙토끼 한 마리가 한 번에 드는 그릇
+const WASH_T=[0,1.2,.8,.54,.37,.26], WASH_ME=.5;  // 그릇 하나 씻는 시간
+const tiers=(id,name,what,x,z,req,costs)=>costs.map((cost,i)=>({id:id+(i+1),name,sub:`${TIERS[i+1]}배 빨리 ${what}`,cost,x,z,req:i?[id+i]:req}));
 const PADS=[
  {id:'cap1',name:'지게',sub:'14개까지 들기',cost:12000,x:-.6,z:3.6,req:[]},
- {id:'rail1',name:'떡 레일',sub:'떡 → 도마',cost:60000,x:-5.1,z:-2.1,req:['#cook']},
- {id:'field',name:'애호박 밭',sub:'새 재료',cost:80000,x:-5.6,z:7.2,req:['#cook']},
+ {id:'rail1',name:'레일',sub:'떡방아 → 도마',cost:120000,x:-6.4,z:-1.9,req:['#cook']},
+ {id:'field',name:'애호박 밭',sub:'고명 부엌 포함',cost:130000,x:-7,z:7.7,req:['#cook']},
  {id:'shoes',name:'꽃신',sub:'빨리 걷기',cost:70000,x:1.7,z:3.6,req:['cap1','#cook']},
- {id:'rail2',name:'썬 떡 레일',sub:'도마 → 냄비',cost:110000,x:.6,z:-1.9,req:['rail1']},
+ {id:'can1',name:'물뿌리개',sub:'물 15포기',cost:25000,x:-14.5,z:7.7,req:['#mill']},
+ {id:'can2',name:'큰 물뿌리개',sub:'물 25포기',cost:80000,x:-14.5,z:7.7,req:['can1','field']},
+ ...tiers('wr','논 스프링클러','자라기',-15.6,4.9,['#haul'],[250000,800000,2500000]),
+ {id:'rail2',name:'레일',sub:'도마 → 냄비',cost:90000,x:.6,z:-1.9,req:['#cook']},
  {id:'cap2',name:'큰 지게',sub:'30개까지 들기',cost:160000,x:-.6,z:3.6,req:['cap1','field']},
- {id:'rail3',name:'떡국 레일',sub:'냄비 → 손님',cost:180000,x:7.6,z:-2.3,req:['rail2']},
- {id:'coop',name:'닭장',sub:'지단 부치기',cost:300000,x:6.6,z:6.6,req:['rail2','field']},
- {id:'lane2',name:'손님 줄',sub:'한 줄 더',cost:400000,x:-4.6,z:-3.4,req:['rail3']},
- {id:'field2',name:'넓은 밭',sub:'애호박 더 심기',cost:500000,x:-5.6,z:11.6,req:['coop']},
- {id:'cap3',name:'하늘 지게',sub:'60개까지 들기',cost:600000,x:-.6,z:3.6,req:['cap2','coop']},
- {id:'shop',name:'가게로 확장',sub:'다음 단계',cost:2000000,x:1.2,z:7.2,req:['rail3','lane2','field2','cap3']}];
+ {id:'rail3',name:'레일',sub:'냄비 → 손님',cost:360000,x:8.4,z:-2.4,req:['rail1','rail2']},
+ {id:'carrot',name:'당근 밭',sub:'두 번째 고명',cost:250000,x:-7,z:16.2,req:['field','#chop']},
+ ...tiers('wz','애호박 스프링클러','자라기',-12.2,11.2,['field','#haul'],[300000,1000000,3000000]),
+ ...tiers('wc','당근 스프링클러','자라기',-12.2,16.2,['carrot','#haul'],[500000,1500000,4000000]),
+ {id:'rice2',name:'논 넓히기',sub:'더 심기',cost:600000,x:-14.6,z:-2.4,req:['wr1','rail1']},
+ {id:'lane1',name:'손님 줄',sub:'2줄로',cost:50000,x:-4.6,z:-3.8,req:['#cook']},
+ {id:'lane2',name:'손님 줄',sub:'3줄로',cost:200000,x:-4.6,z:-3.8,req:['lane1','rail1','rail2']},
+ {id:'rail4',name:'레일',sub:'도마 → 아궁이',cost:150000,x:4.3,z:10.6,req:['field','#fry']},
+ {id:'rail5',name:'레일',sub:'아궁이 → 냄비',cost:200000,x:7.3,z:3.65,req:['rail4']},
+ {id:'gim',name:'김 건조대',sub:'김자반 고명',cost:900000,x:0,z:16.2,req:['rail4']},
+ {id:'lane3',name:'손님 줄',sub:'4줄로',cost:1000000,x:-4.6,z:-3.8,req:['lane2','rail3']},
+ {id:'field2',name:'애호박 밭 넓히기',sub:'더 심기',cost:1200000,x:-7,z:11.3,req:['wz1','rail4']},
+ {id:'carrot2',name:'당근 밭 넓히기',sub:'더 심기',cost:1800000,x:-7,z:19.8,req:['gim','wc1']},
+ {id:'coop',name:'닭장',sub:'지단 고명',cost:3000000,x:7,z:16.2,req:['gim','rail5']},
+ ...tiers('wk','김 선풍기','마르기',0,12.75,['gim'],[1000000,2500000,5000000]),
+ ...tiers('we','닭 추가','알 낳기',7,12.75,['coop'],[2000000,4000000,7000000]),
+ {id:'pot2',name:'솥 하나 더',sub:'두 솥에 끓이기',cost:3500000,x:.6,z:-1.9,req:['rail3','rail5']},
+ {id:'fry2',name:'아궁이 하나 더',sub:'두 판에 볶기',cost:2500000,x:9.4,z:10.6,req:['rail5']},
+ {id:'gim2',name:'김 더 널기',sub:'건조대 추가',cost:3000000,x:0,z:19.8,req:['coop']},
+ {id:'cap3',name:'하늘 지게',sub:'60개까지 들기',cost:2000000,x:-.6,z:3.6,req:['cap2','gim']},
+ {id:'lane4',name:'손님 줄',sub:'5줄로',cost:6000000,x:-4.6,z:-3.8,req:['lane3','coop']},
+ {id:'shop',name:'가게로 확장',sub:'',cost:25000000,x:4.3,z:10.6,req:['rail4']},
+ {id:'hall2',name:'테이블',sub:'4개로',cost:10000000,x:17.2,z:.8,req:['#serve']},
+ {id:'hall3',name:'테이블',sub:'6개로',cost:25000000,x:17.2,z:3.2,req:['hall2']},
+ {id:'hall4',name:'테이블',sub:'8개로',cost:50000000,x:17.2,z:5.6,req:['hall3']}];
+/* 달나라 여권: 도장 다섯 개가 곧 진행도입니다. 앞의 네 개를 받아야 가게로 확장 칸에 돈을 낼 수 있고, 확장하면 마지막 도장이 찍힙니다. gift는 도장마다 받는 돈 */
+const STAMPS=[
+ {id:'hire',name:'고용',goal:'떡메·칼·국자토끼 고용하기',max:3,gift:30000,now:()=>['mill','cut','cook'].filter(k=>lv(k)).length},
+ {id:'rail',name:'레일',goal:'떡방아부터 손님까지 레일 잇기',max:3,gift:100000,now:()=>['rail1','rail2','rail3'].filter(k=>G.has[k]).length},
+ {id:'top',name:'고명',goal:'네 가지 고명 모두 올리기',max:4,gift:500000,now:()=>G.best},
+ {id:'boom',name:'번성',goal:'손님 다섯 줄 세우기',max:5,gift:2000000,now:()=>lanes()},
+ {id:'shop',name:'확장',goal:'보증금 내고 가게 열기',max:1,gift:0,now:()=>G.has.shop?1:0}];
+/* 여권 2쪽(가게): 아직 정하지 않은 칸은 물음표로 비워 둡니다 */
+const STAMPS2=[{id:'serve',name:'서빙',goal:'서빙토끼 네 마리 고용하기',max:4,gift:10000000,now:()=>teamN('serve')},
+ ...[1,2,3,4].map(i=>({id:'soon'+i,name:'?',goal:'준비 중',soon:1,max:1,gift:0,now:()=>0}))],ALL=[...STAMPS,...STAMPS2];
+const undone=()=>STAMPS.filter(s=>s.id!=='shop'&&!G.st[s.id]);
+/* 튜토리얼은 떡메토끼를 고용하고 물을 한 번 줘 보면 끝납니다. 그때부터 도장판이 보입니다 */
+function stamping(){if(!G.taught&&G.watered&&lv('mill'))G.taught=1;for(const s of ALL)if(!G.st[s.id]&&s.now()>=s.max){G.st[s.id]=1;G.money+=s.gift;if(!quiet){stq.push(s);if(stq.length===1)stampFx()}}}
 const CREW=[
  {id:'mill',name:'떡메토끼',base:20000,grow:2.3,x:-8.6,z:3.6,req:[]},
  {id:'cut',name:'칼토끼',base:30000,grow:2.3,x:-3,z:3.6,req:['#mill']},
- {id:'cook',name:'국자토끼',base:45000,grow:2.3,x:4.1,z:3.4,req:['#cut']},
- {id:'rice',name:'논토끼',base:60000,grow:2.1,x:-11.6,z:5.2,req:['#cook']},
- {id:'farm',name:'밭토끼',base:100000,grow:2,x:-1,z:7.4,req:['field']},
- {id:'hen',name:'닭장토끼',base:180000,grow:2,x:3.2,z:9.4,req:['coop']}];
-const HAULERS=['rice','farm','hen'];
-const lv=id=>G.crew[id]||0, meets=r=>r[0]==='#'?lv(r.slice(1))>0:G.has[r];
-const crewCost=c=>Math.round(c.base*c.grow**lv(c.id)/1000)*1000;
-const RAILS={rail1:{from:()=>G.rack,to:()=>G.cut.in,path:[[-5.6,-.1],[-4.3,-.1]]},
- rail2:{from:()=>G.cut.out,to:()=>G.pot.s,path:[[-.3,-.1],[1.9,-.1]]},
- rail3:{from:()=>G.table,to:()=>G.counter,path:[[7,-.9],[7,-3.1],[2.4,-3.1],[2.4,-4.6]]}};
+ {id:'cook',name:'국자토끼',base:45000,grow:2.3,x:4.1,z:3.65,req:['#cut']},
+ {id:'haul',name:'운반토끼',costs:[50000,150000,450000,1200000,2500000,5000000,9000000,15000000],x:-11.3,z:4.5,req:['#cook']},
+ {id:'chop',name:'고명토끼',base:70000,grow:2.2,x:1.6,z:10.6,req:['field']},
+ {id:'fry',name:'볶음토끼',base:80000,grow:2.2,x:7,z:10.6,req:['#chop']},
+
+
+ {id:'serve',name:'서빙토끼',costs:[4000000,6000000,9000000,13000000,30000000,45000000,65000000,90000000],x:12.6,z:.6,req:['hall']}];
+
+
+/* 운반토끼와 서빙토끼는 G.crew 숫자 하나로 마릿수와 단계를 함께 셉니다: 1~4는 1단계 1~4마리, 5부터는 네 마리가 2단계, 3단계… */
+const HAULERS=['haul','serve'],teamN=id=>Math.min(TEAM_N,lv(id)),rank=id=>HAULERS.includes(id)?Math.max(Math.min(1,lv(id)),lv(id)-TEAM_N+1):lv(id),maxLv=id=>HAULERS.includes(id)?TEAM_N+MAX_LV-1:MAX_LV;
+const lv=id=>G.crew[id]||0, meets=r=>r==='hall'?!!G.taught2:r[0]==='#'?lv(r.slice(1))>0:G.has[r];
+const crewCost=c=>c.costs?c.costs[lv(c.id)]:Math.round(c.base*c.grow**lv(c.id)/1000)*1000;
+/* 고명 손질: 애호박 z, 당근 c, 김 k 는 썰고(zc) 볶습니다(zf). 달걀 e 는 부치면 바로 고명(jf)이 되고, 하나로 EGG_X 그릇에 올립니다 */
+const CHOP={z:'zc',c:'cc',k:'kc'}, FRY={zc:'zf',cc:'cf',kc:'kf',e:'jf'}, TOP={zf:'z',cf:'c',kf:'k',jf:'j'}, TOPS=['z','c','k','j'];
+const count=(a,k)=>{let n=0;for(const i of a)if(i.its){for(const o of i.its)if(o.k===k)n++}else if(i.k===k)n++;return n};
+const next=(st,map)=>{let b=-1,m=PILE_MAX;const c={};st.in.forEach((i,n)=>{const v=c[i.k]??=count(st.out,map[i.k]);if(v<m)m=v,b=n});return b}; // 가장 모자란 고명부터 손질
+/* v는 빠르기, n은 한 번에 포개 싣는 개수. 짧은 레일은 천천히 가는 대신 여러 개씩 싣습니다 */
+const RAILS={rail1:{v:.75,n:3,from:()=>G.rack,to:()=>G.cut.in,path:[[-5.6,-.1],[-4.3,-.1]]},
+ rail2:{v:1.1,n:4,from:()=>G.cut.out,to:()=>G.pot.s,path:[[-.3,-.1],[1.9,-.1]]},
+ rail3:{v:2.2,n:2,from:()=>G.table,to:()=>G.counter,path:[[8.1,-.9],[8.1,-2.35],[2.7,-2.35],[2.7,-4.6]]},
+ rail4:{v:.75,n:8,from:()=>G.chop.out,kinds:['zc','cc','kc'],to:()=>G.fry.in,path:[[4.2,6.9],[5.5,6.9]]},
+
+ rail5:{n:4,v:2.8,max:22,from:()=>G.fry.out,kinds:Object.keys(TOP),to:i=>G.pot[TOP[i.k]],path:[[9.5,6.3],[9.5,2.3],[5.85,2.3],[5.85,1.3]]}};
+const railOn=id=>G.has[RAILS[id].on||id];
 for(const r of Object.values(RAILS)){r.seg=[];r.len=0;for(let i=1;i<r.path.length;i++){const[a,b]=[r.path[i-1],r.path[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);r.seg.push({a,b,l,s:r.len});r.len+=l}}
 const along=(r,d)=>{const s=r.seg.find(s=>d<=s.s+s.l)||r.seg[r.seg.length-1],k=clamp((d-s.s)/s.l,0,1);return[s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k]};
 /* ───────── 장소 ───────── */
-const AT={paddy:{x:-13.9,z:0,r:3},mill:{x:-8.8,z:1,r:1.35},rack:{x:-6.3,z:.6,r:1.15},board:{x:-3.2,z:1,r:1.35},tray:{x:-.7,z:.6,r:1.15},pot:{x:2.3,z:.7,r:1.4},table:{x:7,z:.4,r:1.5},counter:{x:0,z:-3.9,r:2.2},pile:{x:4.9,z:-4.5,r:1.6},egg:{x:5.4,z:7,r:1.4},panIn:{x:6.2,z:3.7,r:1.15},panOut:{x:9,z:3.7,r:1.15}};
-const plot=(z0,n)=>{const a=[];for(let r=0;r<n;r++)for(let c=0;c<5;c++)a.push({k:'z',x:-8.1+c*1.25,z:z0+r*1.4,t:0});return a};
-const paddy=()=>{const a=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)a.push({k:'r',x:-16.2+c*1.15,z:-2.7+r*1.3,t:1});return a};
-const plots=()=>[...paddy(),...(G.has.field?plot(6,3):[]),...(G.has.field2?plot(10.2,2):[])];
-const solids=()=>{const s=[[-2.9,-.35,1],[4.1,.1,1.15],[-2,-5.3,1.05],[-.7,-5.3,1.05],[.7,-5.3,1.05],[2,-5.3,1.05]];s.push([-8.6,-.45,.72]);if(G.has.coop)s.push([7.6,3.4,.8],[8.6,7.6,1.2]);return s};
+/* w, d 가 있는 곳은 바닥의 파란 칸입니다. 그림과 인식 범위가 같은 값을 써서 어긋나지 않습니다 */
+const AT={mill:{x:-8.8,z:1.35,w:2.4,d:1.5,label:'떡방아'},board:{x:-3,z:1.35,w:2.4,d:1.5,label:'떡 썰기'},pot:{x:4.1,z:2.1,w:2.8,d:1.2,label:'끓이기'},counter:{x:0,z:-3.7,w:4.6,d:1.4,label:'팔기'},pile:{x:6.1,z:-3.65,w:2.8,d:1.4,label:''},
+ chop:{x:1.6,z:8.35,w:2.4,d:1.4,label:'고명 썰기',kit:1},fry:{x:7,z:8.35,w:2.4,d:1.4,label:'볶기',kit:1},well:{x:-12.2,z:8.8,w:2.2,d:1.4,label:'물 뜨기'},
+ paddy:{x:-14.6,z:1.2,r:3},rack:{x:-6.3,z:.6,r:1.15},tray:{x:-.7,z:.6,r:1.15},potL:{x:2.3,z:.7,r:1.3},table:{x:8.1,z:.6,r:1.4},field:{x:-7,z:7.7,r:3.2},ctray:{x:3.9,z:7.8,r:1.15},fout:{x:9.1,z:7.8,r:1.1},egg:{x:5.6,z:15.5,r:1.5},
+ wash:{x:11.7,z:4.75,w:2.2,d:1.3,label:'설거지',shop:1},till:{x:13.9,z:-3.65,w:2.8,d:.95,label:'',shop:1}};
+const plot=(k,x0,z0,n,m,dx=1.25,dz=1.4,t=.8)=>{const a=[];for(let r=0;r<n;r++)for(let c=0;c<m;c++)a.push({k,x:x0+c*dx,z:z0+r*dz,t,w:true});return a};
+/* 물주기: 거둔 자리는 말라서, 물을 줘야 다시 자랍니다. 스프링클러를 사면 저절로 젖고, 살 때마다 더 빨리 자랍니다. 김은 물이 필요 없습니다 */
+const tier=k=>G.has['w'+k+3]?3:G.has['w'+k+2]?2:G.has['w'+k+1]?1:0,wetAuto=k=>k==='k'||tier(k)>0,dry=k=>wetAuto(k)?0:G.plants.filter(p=>p.k===k&&!p.w).length,hens=()=>3+tier('e'); // 세 마리에서 한 마리씩 늘면 꼭 1.3, 1.6, 2배가 됩니다
+/* 운반토끼는 마른 논과 밭에 물도 줍니다(스프링클러가 없을 때). 한 곳은 한 마리만 맡습니다. 한 마리라도 있으면 플레이어에게 물 주라고 알리지 않습니다 */
+const WET=['r','z','c'],parched=(k,f)=>{const n=dry(k);return n&&(ripe(k)<4||n>G.plants.filter(p=>p.k===k).length*f)};
+const thirsty=()=>lv('haul')?undefined:WET.find(k=>parched(k,.6));
+function tend(a,dt,sp){
+ if(!a.care){if(a.job||a.carry.length)return false;a.care=WET.find(k=>parched(k,.4)&&!G.staff.some(o=>o.care===k));if(!a.care)return false}
+ let b=null,bd=1e9;for(const p of G.plants)if(!p.w&&p.k===a.care&&!wetAuto(p.k)){const d=dist(p,a);if(d<bd)bd=d,b=p}
+ if(!b){a.care=a.fill=false;return false}
+ if(!(a.water>=1))a.fill=true;if(a.water>=canMax())a.fill=false;
+ const to=a.fill?AT.well:b,x=to.x-a.x,z=to.z-a.z,k=Math.hypot(x,z)<.4?0:2;walk(a,x*k,z*k,sp,dt);return true}
+const canMax=()=>CANS[G.has.can2?2:G.has.can1?1:0];
+function watering(m,dt){const snd=m.me&&!quiet;m.water=m.water||0;m.wet=Math.max(0,(m.wet||0)-dt);
+ if(near(m,AT.well)){if(m.water<canMax()){m.water=Math.min(canMax(),m.water+canMax()*dt*1.4);if(snd)sfx.water()}return}
+ if(m.water<1)return;for(const p of G.plants)if(!p.w&&!wetAuto(p.k)&&(m.me||m.care===p.k)&&Math.hypot(p.x-m.x,p.z-m.z)<1.5){p.w=true;if(m.me)G.watered=1;m.water--;m.wet=1.2;if(!quiet){if(snd)sfx.water();if(fx.length<60)fx.push({k:'drop',a:0,x:m.x,y:1,z:m.z,to:p})}if(m.water<1)return}}
+/* 논과 밭은 모두 3줄로 시작해 5줄까지 넓힙니다. 아래쪽 밭·건조대·닭장은 같은 크기의 칸에 줄을 맞춥니다 */
+const paddy=()=>plot('r',-16.9,-.1,3,5,1.15,1.3,1);
+const PLOTS={rice2:()=>plot('r',-16.9,-2.7,2,5,1.15,1.3),field:()=>plot('z',-9.4,6.4,3,5,1.2,1.3),field2:()=>plot('z',-9.4,10.3,2,5,1.2,1.3),carrot:()=>plot('c',-9.4,14.9,3,5,1.2,1.3),carrot2:()=>plot('c',-9.4,18.8,2,5,1.2,1.3),gim:()=>plot('k',-2.3,14.9,3,5,1.15,1.3),gim2:()=>plot('k',-2.3,18.8,2,5,1.15,1.3)};
+const plots=()=>[...paddy(),...Object.keys(PLOTS).flatMap(k=>G.has[k]?PLOTS[k]():[])];
+/* 솥과 볶음 아궁이의 자리(z). 하나 더 사면 두 개가 앞뒤로 나란히 놓입니다 */
+const pots=()=>G.has.pot2?[.92,-.76]:[.1],potR=()=>G.has.pot2?.7:1,stoves=()=>G.has.fry2?[6.8,5.32]:[6.8];
+const solids=()=>{const s=[[-2.9,-.35,1],...pots().map(z=>[4.1,z,1.15*potR()]),[-2,-5.3,1.05],[-.7,-5.3,1.05],[.7,-5.3,1.05],[2,-5.3,1.05],[-8.6,-.45,.72],[-12.2,7.3,.8]];if(G.has.kit)s.push([1.6,6.7,1],...stoves().map(z=>[7.4,z,.85]));if(G.has.coop)s.push([8.5,15.7,1.2]);if(G.opened){s.push([11.1,3.2,.55],[12.1,3.2,.6],[10.35,-.4,.45]);for(const x of[12.9,13.9,14.9])s.push([x,-2.75,.2]);for(const t of tables())s.push([t.x,t.z,.5])}return s};
+/* 홀: 한 줄에 테이블 두 개, 테이블마다 양쪽에 한 자리씩. st 0 빈자리, 1 오는 중, 2 기다림, 3 먹는 중, 4 치워야 함 */
+const DOOR=17.2,TABLES=[-.3,1.75,3.8,5.85].flatMap(z=>[{x:15.2,z},{x:19.2,z}]),halls=()=>['hall2','hall3','hall4'].filter(k=>G.has[k]).length,tables=()=>TABLES.slice(0,2+2*halls());
+const seatsOf=t=>[-1,1].map(k=>({t,k,x:t.x+k*1.05,z:t.z,st:0,b:[],g:null,tm:0,dir:-k*Math.PI/2}));
+const dishes=n=>Array.from({length:n},()=>make('w',12.1,1,3.2,{t:1}));
+function initHall(){G.seats=tables().flatMap(seatsOf);G.clean=dishes(BOWLS+BOWLS_ADD*halls());G.sink=[];G.guests=[]}
+const demand=()=>{let n=0;for(const s of G.seats)if(s.st===1||s.st===2)n+=s.g.want-s.g.got;for(const a of[G.me,...G.staff])if(a.me||a.role==='serve')n-=count(a.carry,'b');return n};
+const byTable=(a,s)=>Math.hypot(a.x-s.t.x,a.z-s.t.z)<1.75;
+/* 나르고, 치우고, 설거지통에 넣기. 플레이어는 언제나, 서빙토끼는 지금 맡은 일만 합니다 */
+function touch(a,dt){a.hc=(a.hc||0)-dt;if(a.hc>0)return;const cl=a.me||a.task==='clear',snd=(f,n)=>{if(a.me&&!quiet)sfx[f](n)};
+ {const i=a.carry.findLastIndex(o=>o.k==='b');if(i>=0)for(const s of G.seats)if(s.st===2&&byTable(a,s)){const b=move(a.carry,s.b,i),w=worth(b),g=s.g;[G.price,G.kinds]=w;g.due+=w[0]*HALL_X;if(++g.got>=g.want){s.st=3;s.tm=EAT_T}a.hc=.09;snd('put',10);return}}
+ if(cl){if(a.carry.length<capOf(a)&&!a.out)for(const s of G.seats)if(s.st===4&&byTable(a,s)){if(s.b.length)move(s.b,a.carry);if(!s.b.length)s.st=0;a.hc=.07;snd('pick',a.carry.length);return}
+  const i=a.carry.findLastIndex(o=>o.k==='d');if(i>=0&&reach(a,'wash')){move(a.carry,G.sink,i);a.hc=.05;snd('put',a.carry.length);return}}
+ if((a.me||a.task==='serve')&&near(a,AT.table)&&G.table.length&&G.clean.length&&a.carry.length<capOf(a)&&demand()>0&&!a.out){G.clean.pop();move(G.table,a.carry);a.w=0;a.hc=.07;snd('pick',a.carry.length)}}
+/* 서빙토끼: 나르기(serve), 치우기(clear), 설거지(wash) 가운데 급한 일을 하나씩 맡습니다. 다른 토끼가 맡은 몫은 빼고 셉니다 */
+function hallBrain(a,dt,sp){
+ a.act='';const n=a.carry.length,cap=capOf(a),mates=G.staff.filter(o=>o!==a&&o.role==='serve'),near1=st=>G.seats.filter(s=>s.st===st).sort((p,q)=>dist(p.t,a)-dist(q.t,a))[0];let to,r=.35;
+ if(!n&&a.out){a.out=false;a.task=null}
+ const ready=G.table.length&&G.clean.length,dirty=G.seats.filter(s=>s.st===4).length;
+ if(n)a.task=a.carry.some(i=>i.k==='d')?'clear':'serve';
+ else if(!(a.task==='wash'?G.sink.length:a.task==='serve'?ready&&demand()>0:a.task==='clear'&&dirty)){a.w=0;
+  const w=mates.filter(o=>o.task==='wash'),wash=G.sink.length&&w.length<(G.sink.length>8?2:1),serve=ready&&demand()>mates.reduce((s,o)=>s+(o.task==='serve'&&!o.out?capOf(o)-o.carry.length:0),0),clear=dirty*2>mates.reduce((s,o)=>s+(o.task==='clear'&&!o.out?capOf(o)-o.carry.length:0),0);
+  a.task=wash&&G.clean.length<4?'wash':serve?'serve':clear?'clear':wash?'wash':null;if(a.task==='wash')a.wx=w[0]?.wx===11.3?12.2:11.3}
+ if(a.task==='serve'){if(!a.out){to={x:[8.9,8.5,9,8.1][a.i],z:[1,1.45,.5,1.6][a.i]};r=.15;if(n>=cap||n&&((a.w=(a.w||0)+dt)>.5||demand()<=0))a.out=true}
+  if(a.out){const s=near1(2);to=s?s.t:{x:13.1,z:.7+a.i*.5};if(s)r=1.3}}
+ else if(a.task==='clear'){const s=near1(4);if(n&&(n>=cap||!s))a.out=true;if(a.out)to={x:11.4+a.i*.25,z:4.6};else to=s?s.t:a,r=1.3}
+ else if(a.task==='wash'){to={x:a.wx||11.9,z:4.4};if(dist(a,to)<.6)a.act='wash'}
+ else to={x:10+a.i*.65,z:1.9};
+ if((a.z>3.2)!==(to.z>3.2)){const cx=a.x+(to.x-a.x)*(3.2-a.z)/(to.z-a.z);if(cx>10&&cx<13.2){to={x:13.35,z:to.z>3.2?3.8:2.6};r=.05}} // 설거지통에 막히면 오른쪽으로 돌아갑니다
+ a.putting=!!a.out;const x=to.x-a.x,z=to.z-a.z,d=Math.hypot(x,z)<r?0:2;walk(a,x*d,z*d,sp,dt)}
+/* 손님: 문밖 입장 줄(line 1) → 자리에서 먹기 → 카운터 계산 줄(line 2) → 나가기. 문 오른쪽으로 들어와 왼쪽으로 나갑니다 */
+const IN_X=17.75,OUT_X=16.7,PAY_T=.35;
+function hallStep(dt){
+ const free=G.seats.filter(s=>!s.st),line=G.guests.filter(c=>c.line===1),pay=G.guests.filter(c=>c.line===2);
+ if((G.tH-=dt)<=0&&line.length<4&&(G.taught2||!G.guests.length&&free.length===G.seats.length&&!G.till)){G.tH=HALL_T*rnd(.8,1.2);const o=Math.random()<.5?-1:1;
+  G.guests.push({hall:1,line:1,seat:null,due:0,x:DOOR+o*7,z:-13.4,want:G.taught2?1+(Math.random()*3|0):2,got:0,dir:0,walk:0,kind:Math.random()*4|0,id:Math.random(),o,path:[[IN_X,-11.5]]})}
+ line.forEach((c,i)=>{if(c.path.length)return;if(go(c,IN_X,-6.7-i*1.15,dt*1.35))c.dir=0;
+  if(!i&&c.z>-7.3&&free.length){const s=free[Math.random()*free.length|0];c.line=0;c.seat=s;s.st=1;s.g=c;c.path=[[IN_X,-4.2],[17.5,-2.4],[17.5,s.z],[s.x,s.z]]}});
+ pay.forEach((c,i)=>{if(c.path.length)return;const x=13.5+i*.85;if(!go(c,Math.min(x,16.9),-2+Math.max(0,i-4)*.8,dt*1.35))return;c.dir=Math.PI;
+  if(!i&&(c.tm-=dt)<=0){G.till+=c.due;G.earned+=c.due;G.sold+=c.got;c.due=0;c.line=0;c.path=[[c.x,-1.45],[OUT_X,-1.45],[OUT_X,-11.4],[OUT_X+c.o*7,-14.2]];if(!quiet)sfx.pay()}});
+ for(const c of G.guests){const p=c.path[0];if(p){if(go(c,p[0],p[1],dt*1.35))c.path.shift()}else if(c.seat){c.dir=c.seat.dir;if(c.seat.st===1)c.seat.st=2}else if(!c.line)c.gone=1}
+ G.guests=G.guests.filter(c=>!c.gone);
+ for(const s of G.seats)if(s.st===3&&(s.tm-=dt)<=0){const c=s.g;s.st=4;s.g=null;for(const b of s.b)b.k='d';c.seat=null;c.line=2;c.tm=PAY_T;c.path=[[17,s.z]];G.guests.push(G.guests.splice(G.guests.indexOf(c),1)[0])} // 다 먹은 순서대로 계산 줄에 섭니다
+ for(const a of[G.me,...G.staff])if(a.me||a.role==='serve')touch(a,dt);
+ rinse=0;if(G.sink.length){const r=rate('wash',WASH_T,WASH_ME);rinse=r>0;if((G.tW+=r*dt)>=1){G.tW=0;const b=G.sink.pop();b.k='w';b.t=0;b.cx=12.1;b.cy=1;b.cz=3.2;G.clean.push(b);G.washed=1;if(!quiet&&G.me.act==='wash')sfx.water()}}
+ if(!G.taught2&&G.washed&&G.tilled&&!G.sink.length&&!count(G.me.carry,'d')){G.taught2=1;if(!quiet){sfx.open();save()}}
+ const m=G.me;if(G.till>0&&near(m,AT.till)){const d=Math.min(G.till,Math.max(1000,Math.ceil(G.till*dt*5/1000)*1000));G.till-=d;G.money+=d;G.tilled=1;if(!quiet){gain+=d;gainT=.9;billFx(13.9,-4.75,G.till)}}}
 /* ───────── 상태 ───────── */
 const actor=(x,z,o)=>({x,z,vx:0,vz:0,dir:0,carry:[],cool:0,walk:0,lx:0,lz:0,...o});
-const blank=()=>({money:0,earned:0,sold:0,time:0,has:{},crew:{},paid:{},mute:false,seen:false,
- rack:[],cut:{in:[],out:[]},pot:{s:[],z:[],j:[]},table:[],counter:[],eggs:[],pan:{in:[],out:[]},plants:paddy(),pile:0,mill:[],
- belt:{rail1:[],rail2:[],rail3:[]},me:actor(-10.6,2.6,{me:true}),staff:[],cust:[],tT:0,tK:0,tC:0,tE:0,tF:0,tS:[0,0]});
-let G=blank(),quiet=false,cook=0,slice=0,pound=0,jolt=0;
-const lanes=()=>G.has.lane2?2:1,laneX=l=>lanes()===1?0:l?1.6:-1.6;
-const capOf=a=>a.me?CAPS[G.has.cap3?3:G.has.cap2?2:G.has.cap1?1:0]:HAUL_CAP[lv(a.role)];
-const near=(a,p)=>Math.hypot(a.x-p.x,a.z-p.z)<p.r;const move=(from,to,i=from.length-1)=>{const it=from.splice(i,1)[0];it.t=0;to.push(it);return it};
+const blank=()=>({money:0,earned:0,sold:0,time:0,has:{},crew:{},paid:{},best:0,st:{},watered:0,taught:0,seen:false,
+ rack:[],cut:{in:[],out:[]},chop:{in:[],out:[]},fry:{in:[],out:[]},pot:{s:[],z:[],c:[],k:[],j:[]},table:[],counter:[],eggs:[],plants:paddy(),pile:0,mill:[],topped:false,price:0,kinds:0,
+ belt:Object.fromEntries(Object.keys(RAILS).map(k=>[k,[]])),me:actor(-10.6,2.6,{me:true}),staff:[],cust:[],opened:0,taught2:0,washed:0,tilled:0,seats:[],guests:[],clean:[],sink:[],till:0,tH:1,tW:0,tT:0,tK:0,tC:0,tE:0,tF:0,tP:0,tS:[0,0,0,0,0]});
+let G=blank(),quiet=false,cook=0,slice=0,pound=0,dice=0,sizzle=0,rinse=0,jolt=0;
+/* 손님 줄: 처음에 2줄, 세 번 늘려 5줄까지 */
+const lanes=()=>1+['lane1','lane2','lane3','lane4'].filter(k=>G.has[k]).length,laneX=l=>(l-(lanes()-1)/2)*1.5,side=l=>l<lanes()/2?-1:1,stall=()=>Math.max(5.6,lanes()*1.5+.4);
+const worth=b=>{let n=0,s=PRICE.base;for(const k of TOPS)if(b.on?.[k])n++,s+=PRICE[k];return[Math.round(s*MULT[n]/100)*100,n]};
+const capOf=a=>a.me?CAPS[G.has.cap3?3:G.has.cap2?2:G.has.cap1?1:0]:(a.role==='serve'?HALL_CAP:HAUL_CAP)[rank(a.role)];
+/* 재료 받침: 파란 칸까지 가지 않아도 받침 곁에만 가면 넣습니다 [x, z, 거리]. 알바토끼는 나르는 중일 때만 */
+const TRAY={mill:[[-10.2,-.25,1.6]],board:[[-3.7,-.15,1.55]],pot:[[2.35,-.15,1.7],[5.85,-.15,1.7]],chop:[[.8,6.85,1.5]],fry:[[5.85,6.85,1.5]],counter:[[-2.6,-5.2,1.7],[2.6,-5.2,1.7]],wash:[[11.1,3.2,1.5]]};
+const reach=(a,id)=>near(a,AT[id])||(a.me||a.putting)&&TRAY[id].some(([x,z,r])=>Math.hypot(a.x-x,a.z-z)<r);
+const near=(a,p)=>p.w?Math.abs(a.x-p.x)<p.w/2+.4&&Math.abs(a.z-p.z)<p.d/2+.4:Math.hypot(a.x-p.x,a.z-p.z)<p.r;const move=(from,to,i=from.length-1)=>{const it=from.splice(i,1)[0];it.t=0;to.push(it);return it};
 const make=(k,x,y,z,o)=>({k,t:0,cx:x,cy:y,cz:z,...o});
 
 /* ───────── 줍고 내려놓기 ───────── */
-function drop(a,k,to){for(let i=a.carry.length-1;i>=0;i--)if(a.carry[i].k===k){move(a.carry,to,i);return true}return false}
+function drop(a,k,to,max=999){if(to.length>=max&&count(to,k)>=max)return false;for(let i=a.carry.length-1;i>=0;i--)if(a.carry[i].k===k){move(a.carry,to,i);return true}return false}
+const pickKind=(a,from,want)=>{for(let i=from.length-1;i>=0;i--)if(want(from[i].k)){move(from,a.carry,i);return true}return false};
+/* 레일이 대신 나르는 물건은 지나가도 줍지 않습니다 */
+const BY_RAIL={t:'rail1',s:'rail2',b:'rail3',zc:'rail4',cc:'rail4',kc:'rail4',zf:'rail5',cf:'rail5',kf:'rail5',jf:'rail5'};
 function handle(a,dt){
  a.cool-=dt;if(a.cool>0)return;
- const full=a.carry.length>=capOf(a),want=k=>!full&&(a.me||(a.job&&a.job.k===k&&!a.putting));
+ const full=a.carry.length>=capOf(a),want=k=>!full&&(a.me?!G.has[BY_RAIL[k]]:(a.job&&a.job.k===k&&!a.putting)),kit=G.has.kit;
  let did=0;
- if(near(a,AT.mill)&&drop(a,'r',G.mill))did=1;
- else if(near(a,AT.board)&&drop(a,'t',G.cut.in))did=1;
- else if(near(a,AT.pot)&&(drop(a,'s',G.pot.s)||drop(a,'z',G.pot.z)||drop(a,'j',G.pot.j)))did=1;
- else if(near(a,AT.counter)&&drop(a,'b',G.counter))did=1;
- else if(G.has.coop&&near(a,AT.panIn)&&drop(a,'e',G.pan.in))did=1;
+ const atPot=reach(a,'pot')||near(a,AT.potL);
+ if(reach(a,'mill')&&drop(a,'r',G.mill))did=1;
+ else if(reach(a,'board')&&drop(a,'t',G.cut.in))did=1;
+ else if(atPot&&drop(a,'s',G.pot.s))did=1;
+ else if(atPot&&Object.keys(TOP).some(k=>drop(a,k,G.pot[TOP[k]])))did=1,G.topped=true;
+ else if(!G.opened&&reach(a,'counter')&&drop(a,'b',G.counter))did=1;
+ else if(kit&&reach(a,'chop')&&Object.keys(CHOP).some(k=>drop(a,k,G.chop.in,a.me?999:RAW_KEEP)))did=1;
+ else if(kit&&reach(a,'fry')&&Object.keys(FRY).some(k=>drop(a,k,G.fry.in,a.me?999:RAW_KEEP)))did=1;
  else if(want('t')&&near(a,AT.rack)&&G.rack.length)did=2,move(G.rack,a.carry);
  else if(want('s')&&near(a,AT.tray)&&G.cut.out.length)did=2,move(G.cut.out,a.carry);
  else if(want('b')&&near(a,AT.table)&&G.table.length)did=2,move(G.table,a.carry);
  else if(want('e')&&near(a,AT.egg)&&G.eggs.length)did=2,move(G.eggs,a.carry);
- else if(want('j')&&near(a,AT.panOut)&&G.pan.out.length)did=2,move(G.pan.out,a.carry);
+ else if(kit&&near(a,AT.ctray)&&pickKind(a,G.chop.out,want))did=2;
+ else if(kit&&near(a,AT.fout)&&pickKind(a,G.fry.out,want))did=2;
  else for(const p of G.plants)if(p.t>=1&&want(p.k)&&Math.hypot(p.x-a.x,p.z-a.z)<1){
-  for(let i=0;i<2&&a.carry.length<capOf(a);i++)a.carry.push(make(p.k,p.x,.6+i*.3,p.z));p.t=0;did=2;break}
- if(did){a.cool=a.me?(a.carry.length>20?.035:.06):.1;if(a.me&&!quiet)did===2?sfx.pick(a.carry.length):sfx.put(a.carry.length)}
+  for(let i=0;i<2&&a.carry.length<capOf(a);i++)a.carry.push(make(p.k,p.x,.6+i*.3,p.z));p.t=0;p.w=wetAuto(p.k);did=2;break}
+ if(did){a.cool=a.me?(did===1?.025:.05):.1;if(a.me&&!quiet)did===2?sfx.pick(a.carry.length):sfx.put(a.carry.length)}
 }
 function walk(a,mx,mz,sp,dt){
  const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}
  const k=Math.min(1,dt*12);a.vx+=(mx*sp-a.vx)*k;a.vz+=(mz*sp-a.vz)*k;a.x+=a.vx*dt;a.z+=a.vz*dt;
  for(const[x,z,r]of solids()){const dx=a.x-x,dz=a.z-z,d=Math.hypot(dx,dz)||.01,R=r+.35;if(d<R){const o=R-d,s=(-dz*a.vx+dx*a.vz>=0?1:-1)*Math.min(.09,Math.hypot(a.vx,a.vz)*dt*.8);a.x+=dx/d*o-dz/d*s;a.z+=dz/d*o+dx/d*s}}
- a.x=clamp(a.x,-17,10.4);a.z=clamp(a.z,-4.3,13);
+ a.x=clamp(a.x,-17.7,G.opened?21.6:10.4);a.z=clamp(a.z,-4.3,21.6);if(a.x>10.4&&a.z>6.7){if(a.x-10.4<a.z-6.7)a.x=10.4;else a.z=6.7}
  const v=Math.hypot(a.vx,a.vz);if(v>.3){let d=Math.atan2(a.vx,a.vz)-a.dir;d=Math.atan2(Math.sin(d),Math.cos(d));a.dir+=d*Math.min(1,dt*12)}
  a.walk+=v*dt*2.6;a.sp=v;const q=Math.min(1,dt*5);a.lx+=(a.vx-a.lx)*q;a.lz+=(a.vz-a.lz)*q;
 }
 /* ───────── 알바토끼 ───────── */
-const SRC={t:'rack',s:'tray',b:'table',e:'egg',j:'panOut'},DST={r:'mill',t:'board',s:'pot',z:'pot',j:'pot',b:'counter',e:'panIn'};
-const inField=k=>k==='z'||k==='r',ripe=k=>G.plants.filter(p=>p.k===k&&p.t>=1).length;
-function pickJob(a){ // 논토끼는 쌀만, 밭토끼는 애호박만, 닭장토끼는 달걀과 지단만 나릅니다
- const cap=capOf(a);let k=null;
- if(a.role==='rice'){if(ripe('r')&&G.mill.length<14+cap)k='r'}
- else if(a.role==='farm'){if(ripe('z')&&G.pot.z.length<12+cap)k='z'}
- else if(G.pan.out.length&&G.pot.j.length<12+cap&&G.pan.out.length>=Math.min(cap,G.eggs.length))k='j';
- else if(G.eggs.length&&G.pan.in.length<8+cap)k='e';
- return k&&{k,w:0}}function brain(a,dt,sp){
- if(!a.job){a.putting=false;if(a.carry.length){a.job={k:a.carry[0].k,w:0};a.putting=true}else a.job=pickJob(a)}
+const RAW=['z','c','k'],inField=k=>k==='r'||RAW.includes(k),ripe=k=>G.plants.filter(p=>p.k===k&&p.t>=1).length;
+const DST={r:'mill',t:'board',s:'pot',b:'counter',z:'chop',c:'chop',k:'chop',e:'fry',zc:'fry',cc:'fry',kc:'fry',zf:'pot',cf:'pot',kf:'pot',jf:'pot'};
+const source=k=>k==='t'?['rack',G.rack]:k==='s'?['tray',G.cut.out]:k==='b'?['table',G.table]:k==='e'?['egg',G.eggs]:CHOP[k]||TOP[k]&&!count(G.chop.out,k)?['fout',G.fry.out]:['ctray',G.chop.out];
+/* 운반토끼가 다음에 나를 것 고르기: 냄비까지 남은 양이 가장 적은 재료부터. 다른 토끼가 맡은 몫은 빼고 셉니다. 나를 게 없으면 null */
+const stockOf=k=>k==='r'?(G.mill.length+G.rack.length+G.cut.in.length)*SLICES+G.cut.out.length+G.pot.s.length:k==='e'?count(G.fry.in,'e')*EGG_X+count(G.fry.out,'jf')+G.pot.j.length:count(G.chop.in,k)*CHOP_X+count(G.chop.out,CHOP[k])+count(G.fry.in,CHOP[k])+count(G.fry.out,FRY[CHOP[k]])+G.pot[k].length;
+function pickJob(a){if(a.me)return null;const cap=capOf(a);let b=null,bs=1e9;
+ for(const k of['r',...(G.has.kit?RAW:[]),...(G.has.coop?['e']:[])]){
+  let mine=0;for(const o of G.staff)if(o!==a&&o.job&&o.job.k===k)mine+=o.putting?count(o.carry,k):Math.max(o.job.n||0,count(o.carry,k));
+  const have=(k==='e'?G.eggs.length:ripe(k)*2)-mine,room=(k==='r'?PILE_MAX+10-G.mill.length:RAW_KEEP-count(k==='e'?G.fry.in:G.chop.in,k))-mine,n=Math.min(cap,room);
+  if(have<Math.min(k==='e'?2:4,cap)||n<Math.min(cap,10)*.5)continue;
+  const s=stockOf(k)+mine*(k==='r'?SLICES:k==='e'?EGG_X:CHOP_X);if(s<bs)bs=s,b={k,w:0,n}}
+ return b}
+/* 작업마다 서는 파란 칸 */
+const POST={mill:'mill',cut:'board',cook:'pot',chop:'chop',fry:'fry',wash:'wash'};
+const jammed=id=>id==='wash'?false:id==='mill'?G.mill.length&&G.rack.length>=PILE_MAX:id==='cut'?G.cut.in.length&&G.cut.out.length>=PILE_MAX:id==='cook'?G.pot.s.length&&G.table.length>=PILE_MAX:G.has.kit&&G[id].in.length&&next(G[id],id==='chop'?CHOP:FRY)<0;
+function brain(a,dt,sp){
+ a.act='';if(!a.me&&tend(a,dt,sp))return;
+ if(!a.job){a.putting=false;const h=a.carry.find(i=>DST[i.k]&&!(G.opened&&i.k==='b'));if(h){a.job={k:h.k,w:0};a.putting=true}else a.job=pickJob(a)}
  if(!a.job)return walk(a,0,0,sp,dt);
- const j=a.job;let to;
+ const j=a.job,lim=Math.min(capOf(a),j.n||99);let to;
  if(!a.putting){
   let left;
   if(inField(j.k)){let b=null,bd=1e9;for(const p of G.plants)if(p.k===j.k&&p.t>=1){const d=dist(p,a);if(d<bd){bd=d;b=p}}to=b||a;left=!!b}
-  else{to=AT[SRC[j.k]];left={t:G.rack,s:G.cut.out,b:G.table,e:G.eggs,j:G.pan.out}[j.k].length>0}
+  else{const s=source(j.k);to=AT[s[0]];left=count(s[1],j.k)>0}
   const here=inField(j.k)?!left:near(a,to);if(here)j.w+=dt;
-  if(a.carry.length>=capOf(a)||(!left&&a.carry.length&&j.w>.8))a.putting=true;else if(!left&&!a.carry.length&&j.w>1.2){a.job=null;return}
+  if(a.carry.length>=lim||(!left&&a.carry.length&&j.w>.8))a.putting=true;else if(!left&&!a.carry.length&&j.w>1.2){a.job=null;return}
   if(!inField(j.k)&&here&&dist(a,to)<.9)to=a;
- }else{to=AT[DST[j.k]];if(!a.carry.some(i=>i.k===j.k)){a.job=null;return}if(dist(a,to)<.8)to=a}
+ }else{if(!a.carry.some(i=>i.k===j.k)){a.job=null;return}to=AT[DST[j.k]];if(dist(a,to)<.8)to=a}
  walk(a,(to.x-a.x)*2,(to.z-a.z)*2,sp,dt)}
 
 /* ───────── 바닥 칸(구매) ───────── */
 function openPads(){
- const o=PADS.filter(p=>!G.has[p.id]&&p.req.every(meets)).map(p=>({...p}));
- for(const c of CREW)if(lv(c.id)<MAX_LV&&c.req.every(meets))o.push({...c,cost:crewCost(c),crew:1,sub:lv(c.id)?`${lv(c.id)+1}단계로`:'고용하기'});
- return o}function stepPads(dt){
- const m=G.me;if(m.sp>1.2)return;for(const p of openPads()){if(Math.hypot(p.x-m.x,p.z-m.z)>.95)continue;
+ const o=PADS.filter(p=>!G.has[p.id]&&!(/^can/.test(p.id)&&WET.every(wetAuto))&&p.req.every(meets)).map(p=>({...p}));
+ for(const c of CREW)if(lv(c.id)<maxLv(c.id)&&c.req.every(meets)){const n=lv(c.id),team=HAULERS.includes(c.id);o.push({...c,cost:crewCost(c),crew:1,sub:!n?'고용하기':!team?`${n+1}단계로`:n<TEAM_N?`${n+1}마리째`:`모두 ${rank(c.id)+1}단계로`})}
+ for(const p of o)if(p.id==='shop'){const n=undone().length;p.lock=n>0;p.sub=`도장 ${STAMPS.length-1-n}/${STAMPS.length-1}`}
+ return o}
+function stepPads(dt){
+ const m=G.me;if(m.sp>1.2)return;for(const p of openPads()){if(Math.hypot(p.x-m.x,p.z-m.z)>.95)continue;if(p.lock)return;
   const left=p.cost-(G.paid[p.id]||0),d=Math.min(left,G.money,Math.max(500,Math.ceil(p.cost/1.4*dt/500)*500));
   if(d>0){G.money-=d;G.paid[p.id]=(G.paid[p.id]||0)+d;if(!quiet)payFx(p)}
   if((G.paid[p.id]||0)>=p.cost){delete G.paid[p.id];bought(p)}
   return}}
 function bought(p){
- if(p.crew){G.crew[p.id]=lv(p.id)+1;if(HAULERS.includes(p.id)){const a=G.staff.find(s=>s.role===p.id);if(a)a.pop=1;else G.staff.push(actor(p.x,p.z,{role:p.id}))}else CK[p.id].pop=1}
- else{G.has[p.id]=1;if(p.id==='field')G.plants.push(...plot(6,3));if(p.id==='field2')G.plants.push(...plot(10.2,2))} if(!quiet){puff(p.x,p.z,0xffd968);sfx.open();jolt=1;rebuild();save();if(p.id==='shop')ending()}}
+ if(p.crew){G.crew[p.id]=lv(p.id)+1;if(HAULERS.includes(p.id)){if(lv(p.id)<=TEAM_N)G.staff.push(actor(p.x,p.z,{role:p.id,i:lv(p.id)-1}));else for(const a of G.staff)if(a.role===p.id)a.pop=1}else CK[p.id].pop=1}
+ else{G.has[p.id]=1;if(p.id==='field'){G.has.kit=1;if(!quiet)puff(4.5,7,0xffd968)}/* 애호박 밭을 사면 고명 부엌도 같이 생깁니다 */if(PLOTS[p.id])G.plants.push(...PLOTS[p.id]());if(/^hall/.test(p.id)){G.seats.push(...tables().slice(-2).flatMap(seatsOf));G.clean.push(...dishes(BOWLS_ADD))}if(p.id==='shop'&&quiet){G.opened=1;initHall()}} if(!quiet){puff(p.x,p.z,0xffd968);sfx.open();buzz([25,40,45]);jolt=1;rebuild();save()}}
 
-const CK={cut:{},cook:{},mill:{}};
+const CK={cut:{},cook:{},mill:{},chop:{},fry:{}};
+/* 작업 속도 = 담당 토끼 + 앞에 선 플레이어 + 설거지하는 서빙토끼 */
+function rate(id,T,ME){let r=lv(id)?1/T[lv(id)]:0;if(near(G.me,AT[POST[id]])){r+=1/ME;G.me.act=id}for(const a of G.staff)if(a.act===id)r+=1/T[rank(a.role)];return r}
 /* ───────── 한 걸음 ───────── */
 function step(dt,mx,mz){
  G.time+=dt;const m=G.me;
  if(mx==='auto')bot(dt);else walk(m,mx,mz,SPEED[G.has.shoes?1:0],dt);
- handle(m,dt);
- for(const a of G.staff){brain(a,dt,HAUL_SPEED[lv(a.role)]);handle(a,dt);if(a.pop)a.pop=Math.max(0,a.pop-dt*2)}
- // 찧기: 떡메토끼가 하거나, 플레이어가 떡방아 앞에 서 있으면 합니다
- m.act='';pound=0;
- if(G.mill.length&&G.rack.length<60){const me=near(m,AT.mill),r=(lv('mill')?1/MILL_T[lv('mill')]:0)+(me?1/MILL_ME:0);pound=r>0;if(me)m.act='mill';
-  if((G.tT+=r*dt)>=1){G.tT=0;G.mill.pop();G.rack.push(make('t',-8.6,1.1,-.45));if(!quiet&&me)sfx.thud()}} // 썰기: 칼토끼가 하거나, 플레이어가 도마 앞에 서 있으면 합니다
- const meCut=near(m,AT.board),meCook=near(m,AT.pot);slice=cook=0;
- if(G.cut.in.length&&G.cut.out.length<60){const r=(lv('cut')?1/CUT_T[lv('cut')]:0)+(meCut?1/CUT_ME:0);slice=r>0;if(meCut)m.act='cut';
-  if((G.tK+=r*dt)>=1){G.tK=0;G.cut.in.pop();for(let i=0;i<SLICES;i++)G.cut.out.push(make('s',-2.6+i*.2,.9,0));if(!quiet&&meCut)sfx.chop()}}
- // 끓이기
- if(G.pot.s.length&&G.table.length<60){const r=(lv('cook')?1/COOK_T[lv('cook')]:0)+(meCook?1/COOK_ME:0);cook=r>0;if(meCook)m.act='cook';
-  if((G.tC+=r*dt)>=1){G.tC=0;G.pot.s.pop();const z=!!G.pot.z.pop(),j=!!G.pot.j.pop();G.table.push(make('b',4.1,1.7,.1,{z,j}))}}
+ handle(m,dt);watering(m,dt);for(const a of G.staff)if(a.care)watering(a,dt);
+ for(const a of G.staff){const sp=HAUL_SPEED[rank(a.role)];if(a.role==='serve')hallBrain(a,dt,sp);else{brain(a,dt,sp);handle(a,dt)}if(a.pop)a.pop=Math.max(0,a.pop-dt*2)}
+ // 찧기 · 썰기 · 끓이기: 담당 토끼가 하거나, 플레이어가 앞에 서 있으면 합니다
+ m.act='';pound=slice=cook=dice=sizzle=0;const mine=()=>!quiet&&m.act;
+ if(G.mill.length&&G.rack.length<PILE_MAX){const r=rate('mill',MILL_T,MILL_ME);pound=r>0;
+  if((G.tT+=r*dt)>=1){G.tT=0;G.mill.pop();G.rack.push(make('t',-8.6,1.1,-.45));if(mine())sfx.thud()}}
+ if(G.cut.in.length&&G.cut.out.length<PILE_MAX){const r=rate('cut',CUT_T,CUT_ME);slice=r>0;
+  if((G.tK+=r*dt)>=1){G.tK=0;G.cut.in.pop();for(let i=0;i<SLICES;i++)G.cut.out.push(make('s',-2.6+i*.2,.9,0));if(mine())sfx.chop()}}
+ if(G.pot.s.length&&G.table.length<PILE_MAX){const r=rate('cook',COOK_T,COOK_ME);cook=r>0;
+  if((G.tC+=r*dt)>=1){G.tC=0;for(const z of pots())if(G.pot.s.pop()){const o={};for(const k of TOPS)if(o[k]=!!G.pot[k].pop())G.topped=true;G.table.push(make('b',4.1,1.7,z,{on:o}))}}} // 솥이 둘이면 게이지 한 번에 두 그릇
+ // 고명 썰기 · 볶기
+ if(G.has.kit){
+  let i=next(G.chop,CHOP);if(i>=0){const r=rate('chop',CHOP_T,CHOP_ME);dice=r>0?G.chop.in[i].k:0;
+   if((G.tP+=r*dt)>=1){G.tP=0;const o=G.chop.in.splice(i,1)[0];for(let n=0;n<CHOP_X;n++)G.chop.out.push(make(CHOP[o.k],2+n*.2,.9,6.9));if(mine())sfx.chop()}}
+  i=next(G.fry,FRY);if(i>=0){const r=rate('fry',FRY_T,FRY_ME);sizzle=r>0?G.fry.in[i].k:0;
+   if((G.tF+=r*dt)>=1){G.tF=0;for(const z of stoves()){if(i<0)break;const o=G.fry.in.splice(i,1)[0];for(let n=0;n<(o.k==='e'?EGG_X:1);n++)G.fry.out.push(make(FRY[o.k],7.4,1.3,z+.1));i=next(G.fry,FRY)}if(mine())sfx.put(12)}}}
  // 레일
- for(const id in RAILS)if(G.has[id]){const r=RAILS[id],b=G.belt[id],from=r.from(),to=r.to();
-  for(const o of b)o.d+=2.6*dt;while(b.length&&b[0].d>=r.len){const o=b.shift();o.it.t=0;to.push(o.it)}
-  if(from.length&&to.length+b.length<40&&(!b.length||b[b.length-1].d>.42)){const it=from.pop();it.t=0;b.push({it,d:0})}} for(const p of G.plants)p.t=Math.min(1,p.t+dt/(p.k==='r'?RICE_T:GROW_T));
+ for(const id in RAILS)if(railOn(id)){const r=RAILS[id],b=G.belt[id];
+  for(const o of b)o.d+=(r.v||2.6)*dt;for(let i=b.length-1;i>=0;i--)if(b[i].d>=r.len)for(const it of b.splice(i,1)[0].its){it.t=0;r.to(it).push(it)}
+  if(b.length&&b[b.length-1].d<=.42||id==='rail3'&&G.opened&&G.table.length<=HALL_KEEP)continue;
+  // 고명 레일은 종류를 골고루 섞어 여러 개씩 겹쳐 싣습니다
+  const from=r.from(),its=[],room=it=>r.kinds?r.kinds.includes(it.k)&&count(r.to(it),it.k)+count(b,it.k)+count(its,it.k)<(r.max||TOP_KEEP+2):r.to(it).length+b.reduce((n,o)=>n+o.its.length,its.length)<PILE_MAX;
+  for(const again of[0,1])for(let i=from.length-1;i>=0&&its.length<(r.n||1);i--){const it=from[i];if(r.kinds&&!again&&count(its,it.k)||!room(it))continue;from.splice(i,1);it.t=0;its.push(it)}
+  if(its.length)b.push({its,d:0})}
+ for(const p of G.plants){if(!p.w&&wetAuto(p.k))p.w=true;if(p.w)p.t=Math.min(1,p.t+dt*TIERS[tier(p.k)]/(p.k==='r'?RICE_T:p.k==='k'?GIM_T:GROW_T))}
  if(G.has.coop){
-  if((G.tE+=dt)>=EGG_T/3){G.tE=0;if(G.eggs.length<24)G.eggs.push(make('e',rnd(6.4,8),.5,rnd(6.4,8)))}
-  if(G.pan.in.length&&G.pan.out.length<40&&(G.tF+=dt)>=FRY_T){G.tF=0;G.pan.in.pop();for(let i=0;i<2;i++)G.pan.out.push(make('j',7.6,1.2,3.4))}}
+  if((G.tE+=dt)>=EGG_T/hens()){G.tE=0;if(G.eggs.length<24)G.eggs.push(make('e',rnd(5,8),.5,rnd(17,19)))}}
  for(let l=0;l<lanes();l++){
   const q=G.cust.filter(c=>c.l===l&&!c.out);
-  if(q.length<4&&(G.tS[l]-=dt)<=0){G.tS[l]=1.1;G.cust.push({l,x:laneX(l)+(l||lanes()===1?9:-9),z:-13.5,want:1+(Math.random()*(G.has.field?4:3)|0),got:0,due:0,dir:0,walk:0,kind:Math.random()*4|0,wait:.3,id:Math.random()})}
+  if(q.length<4&&(G.tS[l]-=dt)<=0){G.tS[l]=GUEST_T*rnd(.8,1.2);G.cust.push({l,x:laneX(l)+side(l)*9,z:-13.5,want:1+(Math.random()*(G.has.field?4:3)|0),got:0,due:0,dir:0,walk:0,kind:Math.random()*4|0,wait:.3,id:Math.random()})}
   q.forEach((c,i)=>{const tx=laneX(l),tz=-7.1-i*1.45,ok=go(c,Math.abs(c.x-tx)>.15&&c.z>-11.4?c.x:tx,Math.abs(c.x-tx)>.15?Math.min(c.z,-11.6):tz,dt)&&Math.abs(c.z-tz)<.1;
-   if(i===0&&ok){c.dir=0;if((c.wait-=dt)<=0&&G.counter.length){c.wait=.22;const b=G.counter.pop();c.got++;c.last=b;c.due+=PRICE.base+(b.z?PRICE.z:0)+(b.j?PRICE.j:0);
+   if(i===0&&ok){c.dir=0;if((c.wait-=dt)<=0&&G.counter.length){c.wait=.22;const b=G.counter.pop();c.got++;c.last=b;const w=worth(b);c.due+=w[0];[G.price,G.kinds]=w;G.best=Math.max(G.best,w[1]);
     if(c.got>=c.want){c.out=1;G.sold+=c.got;G.pile+=c.due;G.earned+=c.due;if(!quiet)sfx.pay()}}}})}
- for(const c of G.cust)if(c.out===1){if(go(c,c.x+(c.l||lanes()===1?-1.4:1.4)*(c.sx?0:1),c.z,dt)||c.sx){}c.sx=c.sx||c.x+(c.l||lanes()===1?-1.5:1.5);c.out=2}
+ for(const c of G.cust)if(c.out===1){c.sx=c.x+side(c.l)*.75;c.out=2}
   else if(c.out===2){if(go(c,c.sx,-7.1,dt))c.out=3}else if(c.out===3&&go(c,c.sx,-14.5,dt))c.out=4;
  G.cust=G.cust.filter(c=>c.out!==4);
- if(G.pile>0&&near(m,AT.pile)){const d=Math.min(G.pile,Math.max(1000,Math.ceil(G.pile*dt*5/1000)*1000));G.pile-=d;G.money+=d;if(!quiet)billFx()}
- stepPads(dt)}
+ if(G.pile>0&&near(m,AT.pile)){const d=Math.min(G.pile,Math.max(1000,Math.ceil(G.pile*dt*5/1000)*1000));G.pile-=d;G.money+=d;if(!quiet){gain+=d;gainT=.9;billFx(6.1,-5.15,G.pile)}}
+ if(G.opened)hallStep(dt);
+ stepPads(dt);stamping()}
 function go(c,x,z,dt){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.06)return true;const s=Math.min(d,3.4*dt);c.x+=dx/d*s;c.z+=dz/d*s;c.walk+=s*2.8;let a=Math.atan2(dx,dz)-c.dir;a=Math.atan2(Math.sin(a),Math.cos(a));c.dir+=a*Math.min(1,dt*10);return false}
 function bot(dt){ // 시험용 자동 플레이
- const m=G.me,sp=SPEED[G.has.shoes?1:0]*.85,cap=capOf(m);const p=openPads().filter(p=>p.cost-(G.paid[p.id]||0)<=G.money).sort((a,b)=>a.cost-b.cost)[0];
- const stand=(to,r)=>{m.job=null;const n=dist(m,to)<r;walk(m,n?0:(to.x-m.x)*2,n?0:(to.z-m.z)*2,sp,dt)};
- if(p)return stand(p,.5);if(G.pile>=Math.min(25000,6000+G.earned*.05))return stand(AT.pile,1.1);
+ const m=G.me,sp=SPEED[G.has.shoes?1:0]*.85,cap=capOf(m);const p=openPads().filter(p=>!p.lock&&p.cost-(G.paid[p.id]||0)<=G.money).sort((a,b)=>a.cost-b.cost)[0];
+ const stand=(to,r)=>{m.job=null;if(G.opened&&(m.z>3.2)!==(to.z>3.2)&&m.x>9.9&&m.x<13.3&&to.x>9.9&&to.x<13.3)to={x:13.5,z:to.z>3.2?3.6:2.8},r=.1;const n=dist(m,to)<r;walk(m,n?0:(to.x-m.x)*2,n?0:(to.z-m.z)*2,sp,dt)};
+ if(p)return stand(p,.5);
+ if(G.opened&&(G.till>=5e6||!G.taught2&&G.till>0))return stand(AT.till,.4);
+ if(G.opened&&(!m.job||count(m.carry,'b')+count(m.carry,'d')===m.carry.length)){const s=st=>G.seats.filter(s=>s.st===st).sort((p,q)=>dist(p.t,m)-dist(q.t,m))[0],b=count(m.carry,'b'),d=count(m.carry,'d');
+  if(b)return stand(s(2)?s(2).t:{x:DOOR,z:-2.4},s(2)?1.3:.5);if(d&&(d>=cap||!s(4)||lv('serve')))return stand(AT.wash,.5);if(!m.carry.length||d){
+   if(s(4)&&!lv('serve'))return stand(s(4).t,1.3);if(G.sink.length&&!lv('serve'))return stand(AT.wash,.5);if(demand()>0&&!lv('serve')&&G.clean.length&&G.table.length)return stand({x:8.9,z:1.05},.4);if(!G.taught2)return stand({x:12.8,z:1},.5)}}
+ if(G.pile>=Math.min(25000,6000+G.earned*.05))return stand(AT.pile,1.1);
  if(!m.job&&!m.carry.length){
+  if(m.care&&!dry(m.care))m.care=null;m.care=m.care||thirsty();
+  if(m.care){if(m.water<1||near(m,AT.well)&&m.water<canMax())return stand(AT.well,.6);let b=null,bd=1e9;for(const p of G.plants)if(p.k===m.care&&!p.w){const d=dist(p,m);if(d<bd)bd=d,b=p}return stand(b,.3)}
   if(!lv('mill')&&G.mill.length&&G.rack.length<cap)return stand(AT.mill,.6);
   if(!lv('cut')&&G.cut.in.length&&G.cut.out.length<cap)return stand(AT.board,.6);
   if(!lv('cook')&&G.pot.s.length&&G.table.length<cap)return stand(AT.pot,.6);
-  const k=!G.has.rail3&&G.table.length?'b':!G.has.rail2&&G.cut.out.length&&G.pot.s.length<cap?'s':G.pan.out.length>4&&G.pot.j.length<20?'j':ripe('z')>4&&G.pot.z.length<20?'z':G.eggs.length>4&&G.pan.in.length<12?'e':!G.has.rail1&&G.rack.length?'t':ripe('r')&&G.mill.length<cap?'r':null;
+  if(G.has.kit&&!lv('chop')&&next(G.chop,CHOP)>=0&&G.chop.out.length<cap)return stand(AT.chop,.6);
+  if(G.has.kit&&!lv('fry')&&next(G.fry,FRY)>=0&&G.fry.out.length<cap)return stand(AT.fry,.6);
+  const top=!G.has.rail5&&Object.keys(TOP).find(k=>count(G.fry.out,k)+(G.has.rail4?0:count(G.chop.out,k))>2&&G.pot[TOP[k]].length<12),mid=!G.has.rail4&&['zc','cc','kc'].find(k=>count(G.chop.out,k)>2&&count(G.fry.in,k)<12);
+  const k=!G.has.rail3&&G.table.length?'b':!G.has.rail2&&G.cut.out.length&&G.pot.s.length<cap?'s':top||mid||RAW.find(k=>ripe(k)>4&&count(G.chop.in,k)<5)||(G.eggs.length>4&&count(G.fry.in,'e')<5?'e':!G.has.rail1&&G.rack.length?'t':ripe('r')&&G.mill.length<cap?'r':null);
   if(k)m.job={k,w:0},m.putting=false;else return walk(m,0,0,sp,dt)}
  brain(m,dt,sp)}
 /* ═════════ 여기부터 화면 ═════════ */
@@ -244,30 +500,54 @@ function makeItems(){
  const S=sph(),B=box(),C=cyl(),cap=new T.CapsuleGeometry(1,3.4,6,12);
  part('t',shape(cap,.115,.115,.115,0,.11,-.11,0,Math.PI/2),0xfffdf5);part('t',shape(cap,.115,.115,.115,0,.11,.12,0,Math.PI/2),0xf3e9d3);
  part('r',shape(cap,.12,.12,.12,0,.12,0,0,Math.PI/2),0xf2c443);part('r',shape(C,.135,.1,.135,0,.12,0,0,Math.PI/2),0x9a6a2e);part('r',shape(S,.17,.13,.17,.34,.13,0),0xffe08a);
- for(const[x,z,a]of[[0,0,0],[.17,.08,.22],[-.16,.1,-.2],[.08,-.17,.12],[-.1,-.15,-.14]]){part('rl',shape(C,.022,.72,.022,x,.36,z,0,-a),0xa9b04a,40);part('rp',shape(S,.07,.17,.07,x*2,.78,z*1.3,0,-a*2.4),0xf5c63c,40)}
- part('s',shape(C,.27,.07,.27,0,.04,0),0xb98a5b);for(const[x,z,r]of[[-.1,.07,.3],[.1,.05,-.4],[0,-.1,0]])part('s',shape(S,.13,.05,.09,x,.1,z,0,0).rotateY(r),0xfffdf5);
+ for(const[x,z,a]of[[0,0,0],[.17,.08,.22],[-.16,.1,-.2],[.08,-.17,.12],[-.1,-.15,-.14]]){part('rl',shape(C,.022,.72,.022,x,.36,z,0,-a),0xa9b04a,64);part('rp',shape(S,.07,.17,.07,x*2,.78,z*1.3,0,-a*2.4),0xf5c63c,64)}
+ /* 손질된 재료: 접시 없이 조각만 소복하게. 두 가지 색으로 나눠 한 덩어리로 합칩니다 */
+ const LAY=[[0,.02,.3],[.17,.05,1.2],[-.16,.08,-.5],[.06,-.17,2.1],[-.1,-.14,.9],[.05,.19,-.9],[.19,-.1,.2],[-.21,-.04,1.7]];
+ const heap=(id,f,c1,c2)=>[c1,c2].forEach((c,q)=>part(id,merge(LAY.filter((_,i)=>i%2===q).map(([x,z,r],i)=>f().rotateX((i%3-1)*.16).rotateY(r).translate(x,.05+(i%2)*.03,z))),c));
+ const low=new T.SphereGeometry(1,10,7),coin=new T.CylinderGeometry(1,1,1,14);
+ heap('s',()=>shape(low,.15,.045,.095),0xfffdf5,0xf0e6cf);
  part('tick',shape(B,.06,.03,.5,0,0,0),0xd9c7a6,120);
  part('z',shape(cap,.12,.12,.12,0,.12,0,0,Math.PI/2),0x6fb83f);part('z',shape(C,.05,.12,.05,.36,.12,0,0,Math.PI/2),0x3f7a2a);
  part('e',shape(S,.15,.19,.15,0,.17,0),0xf2c79a);
  part('j',shape(B,.42,.07,.42,0,.045,0),0xffd23a);
- const bowl=new T.CylinderGeometry(.32,.19,.24,18);part('b',shape(bowl,1,1,1,0,.13,0),0xd8963a);part('b',shape(C,.285,.03,.285,0,.25,0),0xfff3d6);
+ const bowl=new T.CylinderGeometry(.32,.19,.24,18);part('w',shape(bowl,1,1,1,0,.13,0),0xf4efe6);part('w',shape(C,.27,.02,.27,0,.245,0),0xc9d6de);part('d',shape(bowl,1,1,1,0,.13,0),0xd8963a);part('d',shape(C,.27,.02,.27,0,.245,0),0x8a5a34);part('d',shape(S,.07,.03,.05,.08,.26,.05),0xfff3d6);part('d',shape(S,.05,.03,.05,-.1,.26,-.06),0x7cc24a);part('drop',shape(S,.09,.13,.09),0x4fc3f0,300);part('wet',shape(S,.5,.05,.4,0,.115,0),0x5a3a24,120);
+ part('b',shape(bowl,1,1,1,0,.13,0),0xd8963a);part('b',shape(C,.285,.03,.285,0,.25,0),0xfff3d6);
  part('b',shape(S,.1,.035,.07,-.1,.275,.06),0xffffff);part('b',shape(S,.1,.035,.07,.08,.275,-.08),0xffffff);
  part('bz',shape(C,.075,.03,.075,.12,.285,.09),0x7cc24a);part('bz',shape(C,.075,.03,.075,-.08,.285,-.12),0x7cc24a);
  part('bj',shape(B,.11,.03,.11,0,.3,.0),0xffc91f);part('bj',shape(B,.09,.03,.09,-.17,.29,-.03),0xffc91f);
- part('bill',shape(B,.5,.06,.28,0,.03,0),0x58b368,400);part('bill',shape(B,.16,.064,.16,0,.031,0),0xd9f2c9,400);
+ // 당근, 김과 손질한 고명(z 애호박, c 당근, k 김, j 지단)
+ const cone=new T.ConeGeometry(1,1,14);part('c',shape(cone,.14,.62,.14,0,.13,0,0,-Math.PI/2),0xf58a2c);part('c',shape(S,.13,.07,.09,-.36,.14,0),0x4f9d3a);
+ part('k',shape(B,.54,.045,.44,0,.03,0),0x1f3a2c);part('k',shape(B,.4,.05,.05,0,.032,.08),0x35614a);
+ const TINT={z:[0x8ed15a,0xd6efae],c:[0xf58a2c,0xffb266],k:[0x1f3a2c,0x3c6b50],j:[0xffd23a,0xfff0a0]};
+ for(const q in TINT){const[c1,c2]=TINT[q];
+
+  const cut=q==='z'?()=>shape(coin,.125,.05,.125):q==='k'?()=>shape(B,.27,.035,.09):()=>shape(B,.27,.055,.065);if(q!=='j')heap(q+'c',cut,c1,c2);
+  const[f1,f2]={z:[0xa3bd45,0xe6d67c],c:[0xe06a14,0xf79a3c],k:[0x18291f,0x2f5a40],j:[0xffc926,0xffe98a]}[q];heap(q+'f',q==='k'?()=>shape(B,.16,.05,.1):cut,f1,f2);
+  if(q==='k')part('kf',merge([[.05,.1],[-.12,.02],[.14,-.06],[-.04,-.15]].map(([x,z])=>shape(low,.028,.018,.02,x,.12,z))),0xfff3d6)}
+ for(const[x,z,r]of[[-.16,.08,.5],[-.12,.13,-.3],[-.2,.02,1.1]])part('bc',shape(B,.15,.03,.035).rotateY(r).translate(x,.295,z),0xf58a2c);
+ for(const[x,z,r]of[[.02,.15,.2],[.1,.16,1],[.04,.09,-.6]])part('bk',shape(B,.13,.035,.045).rotateY(r).translate(x,.3,z),0x1f3a2c);
+ // 당근 줄기와 김 발
+ for(const[x,z,a]of[[0,0,0],[.12,.06,.4],[-.13,.05,-.4],[.05,-.12,.25],[-.06,-.1,-.25]]){part('cl',shape(S,.05,.3,.05,x,.34,z,0,-a),0x4f9d3a,64);part('cl',shape(S,.1,.1,.06,x*2.1,.58,z*1.6,0,-a),0x6cbf4b,64)}part('cp',shape(S,.15,.13,.15,0,.12,0),0xf58a2c,64);
+ for(const x of[-.42,.42]){part('kl',shape(C,.035,1.2,.035,x,.6,-.18),0x9a6a3f,64);part('kl',shape(C,.03,.8,.03,x,.36,.16,-.5),0x9a6a3f,64)}part('kl',shape(B,.95,.05,.05,0,1.14,-.18),0xc08a55,64);part('kl',shape(B,.86,.8,.03,0,.72,-.12,-.16),0xdcc38a,64);part('kp',shape(B,.72,.64,.04,0,.72,-.09,-.16),0x1f3a2c,64);
+ part('bill',shape(B,.5,.06,.28,0,.03,0),0x58b368,2200);part('bill',shape(B,.16,.064,.16,0,.031,0),0xd9f2c9,2200);
  const leaf=new T.SphereGeometry(1,10,6);
- for(const[x,z,r]of[[.27,.1,.5],[-.24,.17,-.5],[.02,-.28,.1]])part('leaf',shape(leaf,.34,.09,.3,x,.42,z,0,r),0x3f9a3f,40);part('leaf',shape(C,.05,.5,.05,0,.22,0),0x4c8a35,40);part('leaf',shape(S,.13,.1,.13,0,.62,0),0xffb52e,40);
- part('zp',shape(cap,.1,.1,.1,.2,.3,.27,.5,1.1),0x7cc24a,40);part('zp',shape(cap,.1,.1,.1,-.24,.28,.2,.5,-1.0),0x7cc24a,40)}
+ for(const[x,z,r]of[[.27,.1,.5],[-.24,.17,-.5],[.02,-.28,.1]])part('leaf',shape(leaf,.34,.09,.3,x,.42,z,0,r),0x3f9a3f,64);part('leaf',shape(C,.05,.5,.05,0,.22,0),0x4c8a35,64);part('leaf',shape(S,.13,.1,.13,0,.62,0),0xffb52e,64);
+ part('zp',shape(cap,.1,.1,.1,.2,.3,.27,.5,1.1),0x7cc24a,64);part('zp',shape(cap,.1,.1,.1,-.24,.28,.2,.5,-1.0),0x7cc24a,64)}
+/* 여러 조각을 한 모양으로 합쳐서 가볍게 그립니다 */
+function merge(gs){const a=gs.map(g=>g.index?g.toNonIndexed():g),o=new T.BufferGeometry();for(const k of['position','normal']){const n=a.reduce((s,g)=>s+g.attributes[k].array.length,0),b=new Float32Array(n);let i=0;for(const g of a){b.set(g.attributes[k].array,i);i+=g.attributes[k].array.length}o.setAttribute(k,new T.BufferAttribute(b,3))}return o}
+const HEAP={s:1,zc:1,cc:1,kc:1,zf:1,cf:1,kf:1,jf:1};
 const M4=()=>new T.Matrix4();let mm,qq,ee,pp,ss;
 function put(k,x,y,z,ry=0,s=1,rz=0){for(const m of inst[k]){if(m.count>=m.instanceMatrix.count)continue;ee.set(0,ry,rz);qq.setFromEuler(ee);pp.set(x,y,z);ss.set(s,s,s);m.setMatrixAt(m.count++,mm.compose(pp,qq,ss))}}
-function item(it,x,y,z,ry,dt){
+function item(it,x,y,z,ry,dt){if(HEAP[it.k])ry+=it.r??=Math.random()*TAU;
  it.t=Math.min(1,it.t+dt*4.5);if(it.t<1){if(!it.go){it.go={x:it.cx??x,y:it.cy??y,z:it.cz??z}}const e=it.t*it.t*(3-2*it.t);it.cx=it.go.x+(x-it.go.x)*e;it.cy=it.go.y+(y-it.go.y)*e+Math.sin(Math.PI*it.t)*1.1;it.cz=it.go.z+(z-it.go.z)*e}else{it.go=null;it.cx=x;it.cy=y;it.cz=z}
- put(it.k,it.cx,it.cy,it.cz,ry);if(it.k==='b'){if(it.z)put('bz',it.cx,it.cy,it.cz,ry);if(it.j)put('bj',it.cx,it.cy,it.cz,ry)}}
-const H={r:.23,t:.23,s:.16,z:.24,e:.3,j:.085,b:.29};
+ put(it.k,it.cx,it.cy,it.cz,ry);if(it.k==='b')for(const q of TOPS)if(it.on?.[q])put('b'+q,it.cx,it.cy,it.cz,ry)}
+const H={r:.23,t:.23,s:.1,z:.24,c:.24,k:.07,e:.3,j:.085,b:.29,zc:.1,cc:.1,kc:.08,zf:.1,cf:.1,kf:.09,jf:.1,w:.15,d:.15};
+/* 종류별로 따로 쌓기 */
+const cols=(a,ks,x,y,z,nx,dx,dz,dt)=>{const n={},rows=Math.ceil(ks.length/nx);for(const it of a){const i=ks.indexOf(it.k);if(i<0)continue;let h=n[it.k]??0,ox=0,oz=0;if(it.k==='e'){n.e=h+1;ox=(h%2-.5)*.27;oz=((h>>1)%2-.5)*.27;h=(h>>2)*.24}else n[it.k]=h+H[it.k];item(it,x+(i%nx-(nx-1)/2)*dx+ox,y+h,z+((i/nx|0)-(rows-1)/2)*dz+oz,0,dt)}}; // 달걀은 네 개씩 한 층으로
 const grid=(a,x,y,z,nx,nz,dx,dz,h,dt)=>a.forEach((it,i)=>{const l=i/(nx*nz)|0,c=i%nx,r=(i/nx|0)%nz;item(it,x+(c-(nx-1)/2)*dx,y+l*h,z+(r-(nz-1)/2)*dz,0,dt)});
 function stack(a,dt){
- const kinds=[...new Set(a.carry.map(i=>i.k))],hs={},sn=Math.sin(a.dir),cs=Math.cos(a.dir),sc=a.me?1:.86+.05*lv(a.role);let top=0;
- for(const it of a.carry){const c=kinds.indexOf(it.k)-(kinds.length-1)/2,h=hs[it.k]=(hs[it.k]??0);hs[it.k]+=H[it.k];top=Math.max(top,h);
+ const kinds=[...new Set(a.carry.map(i=>i.k))],hs={},sn=Math.sin(a.dir),cs=Math.cos(a.dir),sc=a.me?1:.86+.05*rank(a.role);let top=0,eg=0;
+ for(const it of a.carry){let c=kinds.indexOf(it.k)-(kinds.length-1)/2,h=hs[it.k]=(hs[it.k]??0);if(it.k==='e'){c+=(eg%2-.5)*.45;h=(eg>>1)*.24;eg++}else hs[it.k]+=H[it.k];top=Math.max(top,h);
   const b=Math.min(.09,.012+.0011*h)*h,x=a.x-sn*.62*sc+cs*c*.62-a.lx*b*.35,z=a.z-cs*.62*sc-sn*c*.62-a.lz*b*.35;item(it,x,.55*sc+h,z,a.dir,dt)}
  a.top=top}
 
@@ -292,7 +572,7 @@ function getDoll(o,f){let d=dolls.get(o);if(!d){d=f();dolls.set(o,d)}d.keep=true
 
 /* 글자 그림 */
 function board(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
-const won=n=>n.toLocaleString('ko-KR')+'원',short=n=>n>=1e8?+(n/1e8).toFixed(1)+'억':n>=1e4?+(n/1e4).toFixed(1)+'만':n.toLocaleString('ko-KR');
+const won=n=>n.toLocaleString('ko-KR')+'원',short=n=>{const f=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:1});return n>=1e8?f(n/1e8)+'억':n>=1e4?f(n/1e4)+'만':f(n)};
 const FONT='Jua,"Malgun Gothic",sans-serif';
 const bubbles={};const bubble=n=>bubbles[n]??=new T.SpriteMaterial({depthTest:false,map:board(160,130,(g)=>{g.fillStyle='#fff';g.strokeStyle='#3a2018';g.lineWidth=6;g.beginPath();g.roundRect(8,8,144,88,30);g.fill();g.stroke();g.beginPath();g.moveTo(66,93);g.lineTo(80,120);g.lineTo(96,93);g.fill();g.beginPath();g.moveTo(66,96);g.lineTo(80,120);g.lineTo(96,96);g.stroke();
  g.fillStyle='#d8963a';g.beginPath();g.arc(54,50,26,0,Math.PI);g.fill();g.fillStyle='#fff3d6';g.beginPath();g.ellipse(54,50,26,9,0,0,TAU);g.fill();g.lineWidth=3;g.stroke();g.fillStyle='#3a2018';g.font='54px '+FONT;g.textAlign='center';g.fillText(n,112,70)})});
@@ -302,65 +582,111 @@ const bunny=(g,x)=>{el(g,x-11,-27,7,21,-.15);el(g,x+11,-27,7,21,.15);el(g,x,6,28
 const rail=g=>{rr(g,-62,-14,124,30,15);for(const x of[-42,-14,14,42])el(g,x,1,8,8);P(g,()=>{g.moveTo(-24,-40);g.lineTo(12,-40);g.lineTo(12,-52);g.lineTo(38,-32);g.lineTo(12,-14);g.lineTo(12,-25);g.lineTo(-24,-25);g.closePath()})};
 const pack3=g=>{rr(g,-34,8,68,24,6);rr(g,-34,-16,68,24,6);rr(g,-34,-40,68,24,6);P(g,()=>{g.moveTo(-46,40);g.lineTo(46,40);g.lineTo(46,33);g.lineTo(-46,33);g.closePath()})};
 const sprout=g=>{el(g,-8,8,46,15,-.5);el(g,30,-22,9,7,-.5);el(g,-26,-22,20,11,.5)};
-const ICON={mill:g=>{bunny(g,-28);rr(g,22,-34,40,26,6);rr(g,37,-8,10,44,4)},cut:g=>{bunny(g,-28);P(g,()=>{g.moveTo(24,-42);g.lineTo(48,-42);g.lineTo(48,8);g.lineTo(24,8);g.closePath()});rr(g,38,8,10,28,4)},cook:g=>{bunny(g,-28);rr(g,38,-44,9,54,4);el(g,42,20,20,14)},
- rice:g=>{bunny(g,-28);for(const k of[-1,0,1]){rr(g,40+k*13,-12,5,46,2);el(g,42+k*15,-24,7,16,k*.3)}},farm:g=>{bunny(g,-28);g.save();g.translate(42,0);g.scale(.6,.8);sprout(g);g.restore()},hen:g=>{bunny(g,-28);el(g,42,6,18,24)},
- rail1:rail,rail2:rail,rail3:rail,cap1:pack3,cap2:pack3,cap3:pack3,field:sprout,field2:g=>{g.save();g.translate(-20,-8);g.scale(.72,.72);sprout(g);g.translate(56,28);sprout(g);g.restore()},
+const ICON={mill:g=>{bunny(g,-28);rr(g,22,-34,40,26,6);rr(g,37,-8,10,44,4)},cut:g=>{bunny(g,-28);P(g,()=>{g.moveTo(24,-42);g.lineTo(48,-42);g.lineTo(48,8);g.lineTo(24,8);g.closePath()});rr(g,38,8,10,28,4)},cook:g=>{bunny(g,-28);rr(g,38,-44,9,54,4);el(g,42,20,20,14)},chop:g=>{bunny(g,-28);P(g,()=>{g.moveTo(24,-44);g.lineTo(46,-44);g.lineTo(46,0);g.lineTo(24,0);g.closePath()});rr(g,37,0,9,22,4);el(g,42,32,20,7)},fry:g=>{bunny(g,-28);el(g,38,8,24,15);rr(g,56,-30,8,34,4)},
+ can1:g=>{P(g,()=>{g.moveTo(22,-4);g.lineTo(50,-30);g.lineTo(57,-23);g.lineTo(24,20);g.closePath()});g.lineWidth=9;g.beginPath();g.arc(-26,4,20,1.4,4.9);g.stroke();g.lineWidth=5;rr(g,-26,-18,50,52,8);g.fillStyle='#8fe3ff';for(const[x,y]of[[60,-6],[50,8],[64,12]])el(g,x,y,4,6);g.fillStyle='#fff'},get can2(){return this.can1},
+ wr1:g=>{rr(g,-6,-6,12,44,3);rr(g,-22,-14,44,11,5);g.fillStyle='#8fe3ff';for(const[x,y]of[[-46,-8],[-34,-32],[-12,-42],[12,-42],[34,-32],[46,-8]])el(g,x,y,6,8);g.fillStyle='#fff'}, wk1:g=>{rr(g,-4,8,8,28,2);rr(g,-20,34,40,7,3);el(g,0,-14,32,32);g.fillStyle='#8fe3ff';for(const a of[0,2.09,4.19])el(g,Math.cos(a)*14,-14+Math.sin(a)*14,14,8,a);g.fillStyle='#fff';el(g,0,-14,6,6)},
+ pot2:g=>{for(const x of[-28,28]){P(g,()=>{g.arc(x,-2,24,0,Math.PI);g.closePath()});el(g,x,-2,24,7);rr(g,x-20,24,40,12,3)}},fry2:g=>{for(const x of[-30,26]){el(g,x,-2,23,13);rr(g,x+16,-34,7,30,3);rr(g,x-18,16,36,18,3)}},
+ rice2:g=>{for(const x of[-40,-20,0,20,40]){rr(g,x-3,-12,6,48,2);el(g,x+3,-26,8,17,.3)}},get carrot2(){return this.carrot},get gim2(){return this.gim},
+ we1:g=>{el(g,0,8,34,26);el(g,26,-18,17,17);g.fillStyle='#ffb52e';P(g,()=>{g.moveTo(42,-20);g.lineTo(58,-14);g.lineTo(42,-8);g.closePath()});g.fillStyle='#ff6a52';el(g,26,-38,8,7);g.fillStyle='#fff';el(g,-6,6,15,10,.3)},
+ carrot:g=>{for(const r of[-.5,0,.5])el(g,30+r*22,-32,6,17,r);P(g,()=>{g.moveTo(-44,36);g.quadraticCurveTo(-8,-30,20,-28);g.quadraticCurveTo(48,-18,40,2);g.quadraticCurveTo(20,20,-44,36)})},
+ gim:g=>{rr(g,-46,-40,92,8,3);rr(g,-42,-32,7,70,2);rr(g,35,-32,7,70,2);g.fillStyle='#2f5a45';rr(g,-28,-30,56,54,3);g.fillStyle='#fff'},
+ serve:g=>{bunny(g,-28);rr(g,16,6,52,8,4);P(g,()=>{g.arc(42,-12,18,0,Math.PI);g.closePath()});el(g,42,-12,18,5)},
+ hall2:g=>{rr(g,-34,2,68,11,4);rr(g,-28,13,8,20,2);rr(g,20,13,8,20,2);for(const x of[-15,15])P(g,()=>{g.arc(x,-10,12,0,Math.PI);g.closePath()});rr(g,-62,22,24,11,5);rr(g,38,22,24,11,5)},get hall3(){return this.hall2},get hall4(){return this.hall2},
+ haul:g=>{bunny(g,-28);for(const y of[20,3,-14])rr(g,18,y,48,13,4)},
+ rail1:rail,rail2:rail,rail3:rail,rail4:rail,rail5:rail,cap1:pack3,cap2:pack3,cap3:pack3,field:sprout,field2:g=>{g.save();g.translate(-20,-8);g.scale(.72,.72);sprout(g);g.translate(56,28);sprout(g);g.restore()},
  shoes:g=>{P(g,()=>{g.moveTo(-48,-22);g.quadraticCurveTo(-20,-2,14,-10);g.quadraticCurveTo(44,-6,56,-26);g.quadraticCurveTo(62,22,30,24);g.lineTo(-44,24);g.quadraticCurveTo(-56,4,-48,-22)});el(g,4,8,8,6)},
  coop:g=>{rr(g,-34,-12,68,46,4);P(g,()=>{g.moveTo(-48,-8);g.lineTo(0,-48);g.lineTo(48,-8);g.closePath()});g.fillStyle='#3a4a2c';g.beginPath();g.roundRect(-12,8,24,26,10);g.fill();g.fillStyle='#fff'},
  lane2:g=>{for(const x of[-36,0,36]){P(g,()=>{g.moveTo(x-17,34);g.quadraticCurveTo(x-17,-8,x,-8);g.quadraticCurveTo(x+17,-8,x+17,34);g.closePath()});el(g,x,-24,14,14)}},
+ get lane1(){return this.lane2},get lane3(){return this.lane2},get lane4(){return this.lane2},
  shop:g=>{rr(g,-44,-8,88,44,4);P(g,()=>{g.moveTo(-62,-6);g.quadraticCurveTo(-36,-14,-30,-42);g.lineTo(30,-42);g.quadraticCurveTo(36,-14,62,-6);g.closePath()});g.fillStyle='#3a4a2c';g.beginPath();g.roundRect(-14,6,28,30,4);g.fill();g.fillStyle='#fff'}};
+for(const[k,i]of[['wr','wr1'],['wz','wr1'],['wc','wr1'],['wk','wk1'],['we','we1']])for(const n of[1,2,3])ICON[k+n]=ICON[i];
 const outlined=(g,s,x,y,size,max,col='#fff')=>{g.font=size+'px '+FONT;g.lineJoin='round';g.lineWidth=size*.24;g.strokeStyle='#2c4a5e';g.strokeText(s,x,y,max);g.fillStyle=col;g.fillText(s,x,y,max)};
 const cash=(g,x,y,s)=>{g.save();g.translate(x,y);g.rotate(-.18);g.scale(s,s);g.lineWidth=4;g.strokeStyle='#14612c';for(const d of[6,0]){g.fillStyle=d?'#2f9e4c':'#5fd66b';g.beginPath();g.roundRect(-28+d,-17+d,56,34,5);g.fill();g.stroke()}g.fillStyle='#d8f7c4';g.beginPath();g.arc(0,0,9,0,TAU);g.fill();g.restore()};
 function drawPad(g,p,left){const f=1-left/p.cost;g.clearRect(0,0,256,256);g.beginPath();g.roundRect(9,9,238,238,52);g.fillStyle=p.crew?'rgba(92,150,170,.9)':'rgba(112,158,86,.9)';g.fill();
  g.save();g.clip();g.fillStyle='rgba(255,214,80,.95)';g.fillRect(0,256-256*f,256,256*f);g.restore();g.lineWidth=10;g.strokeStyle='#fff';g.stroke();
  g.save();g.translate(128,78);g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#3a4a2c';g.fillStyle='#fff';ICON[p.id](g);g.restore();
- g.textAlign='center';outlined(g,p.name,128,150,33,206);outlined(g,p.sub,128,180,23,206,'#fff3c4');cash(g,64,214,.8);outlined(g,short(left),150,228,42,120)}
+ g.textAlign='center';if(p.id==='shop'){outlined(g,p.name,128,146,33,206);cash(g,60,178,.72);outlined(g,short(left),146,190,38,130);outlined(g,p.sub,128,226,27,206,p.lock?'#fff3c4':'#b9ffb0');return}
+ outlined(g,p.name,128,150,33,206);outlined(g,p.sub,128,180,23,206,'#fff3c4');cash(g,64,214,.8);outlined(g,short(left),150,228,42,120)}
 /* 작업 자리: 하늘색 점선과 글자 */
-function zone(g,at,w,d,label){const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:board(w*110|0,d*110|0,(c,W,H)=>{c.beginPath();c.roundRect(9,9,W-18,H-18,40);c.fillStyle='rgba(120,205,205,.42)';c.fill();c.lineWidth=11;c.strokeStyle='#35dbe6';c.setLineDash([42,20]);c.stroke();c.setLineDash([]);c.textAlign='center';if(label)outlined(c,label,W/2,H/2+(d>1.5?46:27),74,W-50);else cash(c,W/2,H/2+20,1.7)})}));m.rotation.x=-Math.PI/2;m.position.set(at.x,.03,at.z);g.add(m)}
+function zone(g,id){const at=AT[id],{w,d,label}=at,size=label.length>3?54:74;const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:board(w*110|0,d*110|0,(c,W,H)=>{c.beginPath();c.roundRect(9,9,W-18,H-18,40);c.fillStyle='rgba(120,205,205,.42)';c.fill();c.lineWidth=11;c.strokeStyle='#35dbe6';c.setLineDash([42,20]);c.stroke();c.setLineDash([]);c.textAlign='center';if(label)outlined(c,label,W/2,H/2+size*.36,size,W-44);else cash(c,W/2,H/2+20,1.7)})}));m.rotation.x=-Math.PI/2;m.position.set(at.x,.03,at.z);g.add(m);zones.set(id,m)}
 /* 배경과 시설 */
 function blob(g,c,pts,y){const cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],0)),true,'catmullrom',.5),s=new T.Shape(cv.getPoints(140).map(p=>new T.Vector2(p.x,-p.y))),m=new T.Mesh(new T.ShapeGeometry(s),mat(c));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;g.add(m)}
+const sprays=()=>[['r',1,-14.6,.55],['r','rice2',-14.6,-2.05],['z','field',-7,7.05],['z','field2',-7,10.95],['c','carrot',-7,15.55],['c','carrot2',-7,19.45]].filter(([k,b])=>tier(k)&&(b===1||G.has[b])).map(([k,,x,z])=>[x,z,tier(k)]);
+/* 같은 크기의 칸: 흙(또는 모래) 바닥, 이랑, 앞쪽 울타리 */
+function bed(g,x,z,n,soil,row){const B=box(),S=sph(),d=1.3*n+.6,m=mesh(B,soil,x,0,z+d/2,5.9,.04,d,g,false);if(row)for(let i=0;i<n;i++)mesh(S,row,x,0,z+.9+i*1.3,2.8,.12,.42,g,false);
+ const f=(x1,z1,w,dd)=>mesh(B,0xc47a40,x1,.4,z1,w,.1,dd,g),e=z+d+.02;for(let i=0;i<=5;i++)mesh(B,0xb06a35,x-2.95+i*1.18,.28,e,.13,.56,.13,g);f(x,e,5.9,.08);return m}
+/* 가게 홀. 카메라 쪽 벽은 두지 않아서 안이 들여다보입니다 */
+let hallG=null;
+function buildHall(g){const B=box(),C=cyl(),S=sph(),cx=17.1,z0=-5.5,f=(c,x,y,z,w,h,d,sh=true)=>mesh(B,c,x,y,z,w,h,d,g,sh),wood=0x7b4a30;
+ f(0xe2a463,11.6,-.012,1.2,2.2,.04,11,false);f(0xb5784a,cx,-.005,.75,9.8,.04,12.5,false);for(let i=1;i<12;i++)f(0x9c6239,cx,0,z0+i*1.04,9.8,.04,.04,false);
+ blob(g,0xe2a463,[[15.4,-5.4],[15.4,-10.4],[12.6,-11.4],[21.8,-11.4],[19,-10.4],[19,-5.4]],.001);
+ f(0xb9b4ac,22.1,.08,.75,.26,.22,12.9);f(0xb9b4ac,cx,.08,7.1,10.2,.22,.26);
+ for(const[x,w]of[[14.2,4],[20.15,3.9]]){f(0xf4ead2,x,1.3,z0,w,2.5,.16);f(0x9a5f38,x,.35,z0+.03,w,.62,.2);f(0xfff8e4,x,1.62,z0+.1,1.9,1.1,.06,false);for(let i=-2;i<3;i++)f(wood,x+i*.475,1.62,z0+.14,.05,1.1,.05,false);for(const y of[1.07,1.62,2.17])f(wood,x,y,z0+.14,1.95,.05,.05,false)}
+ for(const x of[12.2,16.2,18.2,22.1])f(wood,x,1.4,z0,.28,2.8,.28);f(wood,cx,2.7,z0,10.1,.2,.3);
+ for(let i=0;i<20;i++)mesh(C,0x3d4a5c,cx+(i-9.5)*.555,3.3,z0-.15,.26,1.8,.26,g).rotation.x=1.2;f(0x2e3947,cx,3.72,z0-.6,11.3,.22,.32);for(const k of[-1,1])f(0x2e3947,cx+k*5.75,3.84,z0-.6,.7,.24,.36).rotation.z=k*.4;
+ f(0x3a2018,DOOR,2.45,z0+.62,3,.74,.1);const face=new T.Mesh(new T.PlaneGeometry(2.86,.62),new T.MeshBasicMaterial({map:board(600,130,c=>{c.fillStyle='#fff6e2';c.fillRect(0,0,600,130);c.fillStyle='#e4512f';c.font='88px '+FONT;c.textAlign='center';c.fillText('달토끼 떡국집',300,97)})}));face.position.set(DOOR,2.45,z0+.69);g.add(face);
+ for(const x of[12.9,21.4]){mesh(S,0xffb347,x,2.1,z0+.5,.24,.3,.24,g);mesh(C,0x3a2018,x,2.42,z0+.5,.1,.07,.1,g)}
+ mesh(C,0x7a4a34,21.4,.3,-4.7,.34,.6,.34,g);mesh(S,0x5a9e48,21.4,1,-4.7,.55,.6,.55,g);
+ for(const t of tables()){f(0x8a5230,t.x,.42,t.z,1.15,.1,1.4);for(const a of[-1,1])for(const b of[-1,1])f(0x6d3f24,t.x+a*.45,.2,t.z+b*.56,.1,.4,.1);for(const k of[-1,1])mesh(C,[0xd65a7b,0x4f7fd1,0xd9a441,0x4aa37c][(TABLES.indexOf(t)*2+(k>0))%4],t.x+k*1.05,.07,t.z,.5,.14,.5,g)}
+ f(0xc79a68,13.9,.08,-4.75,2.85,.14,1.15); // 계산대 뒤 돈 받침
+ f(0x8a5230,13.9,.42,-2.75,2.9,.84,.42);f(0xc47a40,13.9,.88,-2.75,3.1,.1,.6);f(0x3d4a5c,13.5,1.03,-2.78,.5,.2,.36);f(0x8fe3ff,13.5,1.22,-2.86,.44,.22,.06,false);mesh(C,0xffd968,14.4,.96,-2.7,.13,.06,.13,g); // 카운터
+ for(const[x,c]of[[IN_X,0x4aa37c],[OUT_X,0xd65a7b]])f(c,x,.012,z0,.8,.02,.7,false); // 들어오는 길, 나가는 길 발판
+ f(0xc79a68,11.05,.2,3.2,.95,.14,1.15);f(0x9b968f,12.1,.4,3.2,1.1,.8,1.1);mesh(C,0x4fb7e0,12.1,.81,3.2,.44,.03,.44,g,false); // 설거지통
+ f(0xc79a68,10.35,.42,-.35,1.15,.12,1.15);for(const a of[-1,1])for(const b of[-1,1])f(0x8d6240,10.35+a*.45,.2,-.35+b*.45,.1,.4,.1)} // 깨끗한 그릇
 function rebuild(){
- if(!built)return;if(stat)scene.remove(stat);const g=stat=new T.Group();scene.add(g);const S=sph(),B=box(),C=cyl(),flat=(c,x,z,w,d,y)=>{const m=mesh(B,c,x,y,z,w,.04,d,g,false);return m},h=G.has;
- flat(0x86b544,0,0,110,90,-.04);blob(g,0xe2a463,[[-11,-4.6],[-6,-5.2],[0,-5],[6,-5.6],[11.4,-4.6],[12,0],[11.2,4.2],[6,5.3],[2.6,6.2],[1.6,10.6],[-.6,10.8],[-1.4,6.2],[-4,4.7],[-9,5],[-11.6,6.4],[-13.6,5.8],[-12.4,3.9],[-10.8,2]],.0);blob(g,0xe2a463,[[-3.2,-7],[-3.4,-10.8],[-6,-11.4],[6,-11.4],[3.4,-10.8],[3.2,-7]],.001);flat(0xb9b3ad,0,-12.6,90,3.6,-.01);
+ if(!built)return;if(stat){scene.remove(stat);stat.traverse(o=>{if(/^(Shape|Plane)Geometry$/.test(o.geometry?.type))o.geometry.dispose();if(o.material?.map){o.material.map.dispose();o.material.dispose()}})}const g=stat=new T.Group();scene.add(g);const S=sph(),B=box(),C=cyl(),flat=(c,x,z,w,d,y)=>{const m=mesh(B,c,x,y,z,w,.04,d,g,false);return m},h=G.has,hg=hallG=new T.Group();g.add(hg);
+ flat(0x86b544,0,0,110,90,-.04);blob(g,0xe2a463,[[-11,-4.6],[-6,-5.2],[0,-5],[6,-5.6],[11.4,-4.6],[12,0],[11.2,4.2],[7,5.6],[2,6.2],[-3,6.5],[-7,7.6],[-9,10],[-10.2,12.4],[-12.2,13.1],[-13.9,12.2],[-14.6,9.4],[-16,7.4],[-17.2,5.4],[-16.4,3.6],[-13,3],[-11.4,1.5],[-11.8,-2]],.0);/* 처음부터 우물까지 한 장으로 이어진 마당 */blob(g,0xe2a463,[[-3.2,-7],[-3.4,-10.8],[-6,-11.4],[6,-11.4],[3.4,-10.8],[3.2,-7]],.001);flat(0xb9b3ad,0,-12.6,90,3.6,-.01);if(h.kit){const bot=h.carrot2||h.gim2||h.coop?22:h.carrot||h.gim?19.4:13.8;blob(g,0xe2a463,[[-10.6,4.4],[-5,3.6],[2,3.4],[8,3],[11.2,3.6],[11.4,9],[11.4,bot-3],[10.8,bot-.4],[7,bot],[0,bot+.15],[-7,bot],[-10.6,bot-.4],...(bot>14?[[-11.4,18.4],[-13.4,17.2],[-13.4,13]]:[[-11,bot-3]]),[-11,9]],.002)}
  for(let i=-8;i<9;i++)flat(0xe9e4da,i*3.4,-12.6,1.4,.16,.015);
  // 논
- flat(0x8f7143,-13.9,-.1,6.6,7.4,.0);for(let i=0;i<5;i++)mesh(S,0x745932,-13.9,0,-2.7+i*1.3,3.1,.1,.42,g,false);
- for(let i=0;i<9;i++)mesh(B,0xb06a35,-17.4,.45,-4+i,.16,.9,.16,g);for(const y of[.35,.7])mesh(B,0xc47a40,-17.4,y,0,.09,.13,8.2,g);for(let i=0;i<7;i++)mesh(B,0xb06a35,-17.3+i*1.12,.45,-4.1,.16,.9,.16,g);for(const y of[.35,.7])mesh(B,0xc47a40,-13.9,y,-4.1,6.9,.13,.09,g);
+ {const n=h.rice2?5:3,d=n*1.3+.6,t=3.4-d;flat(0x8f7143,-14.6,t+d/2,6.6,d,.0);for(let i=0;i<n;i++)mesh(S,0x745932,-14.6,0,2.5-i*1.3,3.1,.1,.42,g,false);
+ const k=Math.round(d/1.05);for(let i=0;i<=k;i++)mesh(B,0xb06a35,-18,.45,t+i*d/k,.16,.9,.16,g);for(const y of[.35,.7])mesh(B,0xc47a40,-18,y,t+d/2,.09,.13,d,g);for(let i=0;i<=6;i++)mesh(B,0xb06a35,-18+i*1.12,.45,t,.16,.9,.16,g);for(const y of[.35,.7])mesh(B,0xc47a40,-14.65,y,t,6.7,.13,.09,g)}
+ // 우물과 물보라
+
+ {const x=-12.2,z=7.3;mesh(C,0x9b968f,x,.38,z,.82,.76,.82,g);mesh(C,0xb9b4ac,x,.78,z,.9,.1,.9,g);mesh(C,0x3fa9d8,x,.835,z,.66,.02,.66,g,false);for(const k of[-1,1])mesh(B,0x8d6240,x+k*.78,1.3,z,.13,1.5,.13,g);mesh(C,0x8d6240,x,1.75,z,.07,1.6,.07,g).rotation.z=Math.PI/2;for(const k of[-1,1])mesh(B,0xe4512f,x,2.25,z+k*.4,2.1,.09,.95,g).rotation.x=k*.6;mesh(C,0xb98a5b,x+.1,1.25,z,.2,.3,.2,g)}
+ for(let i=0;i<tier('k');i++){const z=14.9+i*2;mesh(C,0x6f7c86,3.5,.05,z,.3,.1,.3,g);mesh(C,0x6f7c86,3.5,.6,z,.05,1.1,.05,g);mesh(S,0xffffff,3.42,1.25,z,.16,.12,.12,g)}
+ for(const[x,z]of sprays())mesh(C,0x6f7c86,x,.45,z,.05,.9,.05,g),mesh(S,0x4fc3f0,x,.95,z,.14,.1,.14,g);
  // 떡방아
  mesh(B,0xc79a68,-10.2,.2,-.25,1.15,.14,1.5,g);{const x=-8.6,z=-.45;mesh(C,0xa8784f,x,.36,z,.66,.72,.66,g);mesh(C,0x7f5636,x,.05,z,.78,.12,.78,g);mesh(C,0x5f3d25,x,.725,z,.54,.02,.54,g);mesh(S,0xfffdf5,x,.72,z,.45,.15,.45,g)}
  mesh(B,0xb98a5b,-6.3,.22,-.2,1.5,.12,1.1,g);for(const[x,z]of[[-6.9,-.6],[-5.7,-.6],[-6.9,.2],[-5.7,.2]])mesh(B,0x8d6240,x,.1,z,.12,.22,.12,g);
  // 작업 자리
- zone(g,{x:-8.8,z:1.35},2.3,1.5,'찧기');zone(g,{x:-3,z:1.35},2.3,1.5,'썰기');zone(g,{x:2.3,z:1.85},2.3,1.4,'끓이기');zone(g,{x:0,z:-3.75},4.6,1.4,'팔기');zone(g,{x:4.9,z:-3.5},2.1,1.3,''); // 도마
+ zones.clear();for(const id in AT)if(AT[id].w&&(!AT[id].kit||h.kit)&&(!AT[id].shop||G.opened))zone(g,id); // 도마
  mesh(B,0xa8703f,-2.9,.34,-.15,2.5,.12,1.15,g);for(const x of[-4,-1.8])for(const z of[-.6,.3])mesh(B,0x7b4a30,x,.17,z,.14,.34,.14,g);mesh(B,0xe8c48d,-2.45,.46,-.15,1.35,.12,.85,g);
  mesh(B,0xc79a68,-.75,.2,-.15,1.15,.14,1.15,g);
  // 냄비
- const X=4.1,hot=lv('cook')>2;mesh(C,0x9a5b3f,X,.35,.1,1.15,.7,1.15,g);mesh(B,0x3a1b12,X,.28,1.18,.7,.42,.2,g,false);mesh(S,new T.MeshBasicMaterial({color:hot?0xff5a1f:0xffa53a}),X,.28,1.24,hot?.3:.24,hot?.25:.18,.08,g,false);
- mesh(C,0x34303a,X,.98,.1,1.02,.6,1.02,g);mesh(C,0x4a4552,X,1.27,.1,1.1,.07,1.1,g);mesh(C,0xfff0cc,X,1.3,.1,.93,.06,.93,g,false);
- for(const k of[-1,1])mesh(B,0x34303a,X+k*1.16,1.05,.1,.22,.14,.5,g);
- mesh(B,0xc79a68,2.35,.2,-.15,.95,.14,2.5,g);mesh(B,0xc79a68,7,.42,-.35,2.2,.12,1.25,g);for(const x of[6.1,7.9])for(const z of[-.8,.1])mesh(B,0x8d6240,x,.2,z,.12,.4,.12,g);
+ if(h.kit){ // 고명 도마와 아궁이, 냄비 옆 고명 자리
+  // (파란 칸은 위에서 한꺼번에 그립니다)
+  mesh(B,0xa8703f,1.6,.34,6.85,2.5,.12,1.15,g);for(const x of[.5,2.7])for(const z of[6.4,7.3])mesh(B,0x7b4a30,x,.17,z,.14,.34,.14,g);mesh(B,0xe8c48d,2.1,.46,6.85,1.25,.12,.85,g);mesh(B,0xc79a68,3.75,.2,6.85,1.2,.14,1.2,g);
+  mesh(B,0xc79a68,5.85,.2,6.85,1.15,.14,1.2,g);mesh(B,0xc79a68,8.95,.2,6.85,1.3,.14,1.3,g);mesh(B,0xc79a68,5.85,.2,-.15,.95,.14,2.5,g);
+  for(const z of stoves()){mesh(B,0xa85f3e,7.35,.42,z,1.5,.84,1.3,g);mesh(B,0xc27a52,7.35,.87,z,1.66,.1,1.44,g);mesh(B,0x3a1b12,7.35,.3,z+.65,.62,.42,.06,g,false);mesh(S,new T.MeshBasicMaterial({color:lv('fry')>2?0xff5a1f:0xffa53a}),7.35,.24,z+.68,.23,.17,.05,g,false);
+   mesh(C,0x2f2c33,7.35,.95,z,.66,.09,.58,g);mesh(C,0x47434d,7.35,1.0,z,.58,.02,.5,g);mesh(C,0x8b5a43,6.75,1.25,z-.5,.13,.9,.13,g)}}
+ const X=4.1,hot=lv('cook')>2,q=potR();for(const z of pots()){mesh(C,0x9a5b3f,X,.35,z,1.15*q,.7,1.15*q,g);mesh(B,0x3a1b12,X,.28,z+1.08*q,.7*q,.42,.2,g,false);mesh(S,new T.MeshBasicMaterial({color:hot?0xff5a1f:0xffa53a}),X,.28,z+1.08*q+.06,(hot?.3:.24)*q,hot?.25:.18,.08,g,false);
+  mesh(C,0x34303a,X,.98,z,1.02*q,.6,1.02*q,g);mesh(C,0x4a4552,X,1.27,z,1.1*q,.07,1.1*q,g);mesh(C,0xfff0cc,X,1.3,z,.93*q,.06,.93*q,g,false);
+  for(const k of[-1,1])mesh(B,0x34303a,X+k*1.16*q,1.05,z,.22,.14,.5*q,g)}
+ mesh(B,0xc79a68,2.35,.2,-.15,.95,.14,2.5,g);mesh(B,0xc79a68,8.1,.42,-.35,2.2,.12,1.25,g);for(const x of[7.2,9])for(const z of[-.8,.1])mesh(B,0x8d6240,x,.2,z,.12,.4,.12,g);
  // 레일
- for(const id in RAILS)if(h[id])for(const s of RAILS[id].seg){const cx=(s.a[0]+s.b[0])/2,cz=(s.a[1]+s.b[1])/2,ry=Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]);const r=new T.Group();r.position.set(cx,0,cz);r.rotation.y=-ry;g.add(r);mesh(B,0x5d5560,0,.1,0,s.l+.5,.12,.62,r);for(const k of[-1,1])mesh(B,0xe4512f,0,.17,k*.35,s.l+.62,.14,.1,r)} // 포장마차
- const wide=5.6;for(let i=0;i<8;i++)mesh(B,i%2?0xfff6e2:0xe4512f,-wide/2+(i+.5)*wide/8,.42,-5.3,wide/8,.84,1.25,g);mesh(B,0xa8703f,0,.9,-5.3,wide+.3,.12,1.5,g);
- if(!h.shop){for(const x of[-2.85,2.85]){mesh(C,0x8d6240,x,1.6,-5.85,.07,3.2,.07,g)}for(let i=0;i<8;i++){const m=mesh(B,i%2?0xfff6e2:0xe4512f,-3+(i+.5)*.75,3.12,-5.75,.75,.07,1.0,g);m.rotation.x=.45;mesh(S,i%2?0xfff6e2:0xe4512f,-3+(i+.5)*.75,2.9,-5.3,.375,.2,.05,g)}}
- else{for(const x of[-3.2,3.2])mesh(B,0x7b4a30,x,1.7,-5.9,.35,3.4,.35,g);for(let i=0;i<14;i++)mesh(C,0x3d4a5c,-3.6+i*.555,3.55,-5.9,.26,1.7,.26,g).rotation.x=1.2;mesh(B,0x2e3947,0,3.95,-6.3,8,.2,.3,g)}
- const sign=mesh(B,0x3a2018,0,h.shop?3.0:3.65,-5.7,2.2,.8,.12,g);const face=new T.Mesh(new T.PlaneGeometry(2.1,.72),new T.MeshBasicMaterial({map:board(420,144,c=>{c.fillStyle='#fff6e2';c.fillRect(0,0,420,144);c.fillStyle='#e4512f';c.font='104px '+FONT;c.textAlign='center';c.fillText('떡국',210,110);c.fillStyle='#ffd968';for(const x of[52,368]){c.beginPath();c.arc(x,72,30,0,TAU);c.fill()}})}));face.position.set(0,sign.position.y,-5.62);face.rotation.x=-.25;sign.rotation.x=-.25;g.add(face);
- for(const x of[-3.3,3.3]){mesh(S,0xffb347,x,2.1,-5.5,.24,.3,.24,g);mesh(C,0x3a2018,x,2.42,-5.5,.1,.07,.1,g)}
- mesh(B,0xc79a68,4.9,.08,-5,1.9,.14,1.3,g);
+ for(const id in RAILS)if(railOn(id))for(const s of RAILS[id].seg){const cx=(s.a[0]+s.b[0])/2,cz=(s.a[1]+s.b[1])/2,ry=Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]);const r=new T.Group();r.position.set(cx,0,cz);r.rotation.y=-ry;g.add(r);mesh(B,0x5d5560,0,.1,0,s.l+.5,.12,.62,r);for(const k of[-1,1])mesh(B,0xe4512f,0,.17,k*.35,s.l+.62,.14,.1,r)} // 포장마차
+ const wide=stall(),N=Math.round(wide/.7),sw=wide/N,rw=(wide+.4)/N;for(let i=0;i<N;i++)mesh(B,i%2?0xfff6e2:0xe4512f,-wide/2+(i+.5)*sw,.42,-5.3,sw,.84,1.25,g);mesh(B,0xa8703f,0,.9,-5.3,wide+.3,.12,1.5,g);
+ if(!G.opened){for(const x of[-wide/2-.05,wide/2+.05]){mesh(C,0x8d6240,x,1.6,-5.85,.07,3.2,.07,g)}for(let i=0;i<N;i++){const x=-wide/2-.2+(i+.5)*rw,m=mesh(B,i%2?0xfff6e2:0xe4512f,x,3.12,-5.75,rw,.07,1.0,g);m.rotation.x=.45;mesh(S,i%2?0xfff6e2:0xe4512f,x,2.9,-5.3,rw/2,.2,.05,g)}}
+ else{const n=Math.round((wide+1.2)/.555);for(const x of[-wide/2,wide/2])mesh(B,0x7b4a30,x,1.7,-5.9,.35,3.4,.35,hg);for(let i=0;i<n;i++)mesh(C,0x3d4a5c,(i-(n-1)/2)*.555,3.55,-5.9,.26,1.7,.26,hg).rotation.x=1.2;mesh(B,0x2e3947,0,3.95,-6.3,wide+1.6,.2,.3,hg);buildHall(hg)}
+ const sign=mesh(B,0x3a2018,0,G.opened?3.0:3.65,-5.7,2.2,.8,.12,g);const face=new T.Mesh(new T.PlaneGeometry(2.1,.72),new T.MeshBasicMaterial({map:board(420,144,c=>{c.fillStyle='#fff6e2';c.fillRect(0,0,420,144);c.fillStyle='#e4512f';c.font='104px '+FONT;c.textAlign='center';c.fillText('떡국',210,110);c.fillStyle='#ffd968';for(const x of[52,368]){c.beginPath();c.arc(x,72,30,0,TAU);c.fill()}})}));face.position.set(0,sign.position.y,-5.62);face.rotation.x=-.25;sign.rotation.x=-.25;g.add(face);
+ for(const x of[-wide/2-.45,wide/2+.45]){mesh(S,0xffb347,x,2.1,-5.5,.24,.3,.24,g);mesh(C,0x3a2018,x,2.42,-5.5,.1,.07,.1,g)}
+ mesh(B,0xc79a68,6.1,.08,-5.15,2.85,.14,1.5,g);
  // 밭
- if(h.field){const d=h.field2?7.4:4.6;flat(0x9a6a44,-5.6,5.1+d/2,7,d,.0);for(let i=0;i<(h.field2?5:3);i++)mesh(S,0x7f5434,-5.6,.0,6+i*1.4,3.2,.13,.42,g,false);for(let i=0;i<8;i++)mesh(B,0xc08a55,-9.1+i,.3,5.15+d,.12,.6,.12,g);mesh(B,0xc08a55,-5.6,.42,5.2+d,7,.1,.08,g)} // 닭장
- if(h.coop){flat(0xe8cf8e,6.8,7.6,6,4.4,.0);mesh(B,0xd9744a,8.6,.75,7.9,1.9,1.1,1.5,g);mesh(B,0x3a1b12,8.6,.6,8.66-1.52+1.51,.6,.7,.05,g,false);for(const k of[-1,1]){const r=mesh(B,0x8c3b2a,8.6+k*.55,1.62,7.9,1.35,.12,1.9,g);r.rotation.z=-k*.62}
-  mesh(C,0xe3bd62,5.4,.1,6.6,1,.2,.8,g);mesh(C,0xf3d98b,5.4,.19,6.6,.8,.06,.62,g);
-  mesh(B,0x8a5a3c,7.6,.38,3.4,1.5,.76,1.2,g);mesh(C,0x2f2c33,7.6,.82,3.4,.58,.1,.52,g);mesh(B,0x2f2c33,7.6,.84,2.7,.14,.07,.7,g);mesh(B,0xc79a68,6.2,.2,3.2,.9,.12,.9,g);mesh(B,0xc79a68,9,.2,3.2,.9,.12,.9,g)}
+ if(h.field)bed(g,-7,5.5,h.field2?5:3,0x9a6a44,0x7f5434); // 닭장
+ if(h.carrot)bed(g,-7,14,h.carrot2?5:3,0x9a6a44,0x7f5434);
+ if(h.gim)bed(g,0,14,h.gim2?5:3,0xd8c28f);
+ if(h.coop){bed(g,7,14,5,0xe8cf8e);const x=8.5,z=15.7;mesh(B,0xd9744a,x,.75,z,1.9,1.1,1.5,g);mesh(B,0x3a1b12,x,.6,z+.75,.6,.7,.05,g,false);for(const k of[-1,1]){const r=mesh(B,0x8c3b2a,x+k*.55,1.62,z,1.35,.12,1.9,g);r.rotation.z=-k*.62}
+  mesh(C,0xe3bd62,5.6,.1,15.1,1,.2,.8,g);mesh(C,0xf3d98b,5.6,.19,15.1,.8,.06,.62,g)}
  // 장독대와 디딤돌
  for(const[x,z,s]of[[10.6,-6.6,.75],[9.3,-7.2,.9],[11.6,-7.6,1],[10.4,-8.4,.8],[-6.4,-7,.8],[-5.3,-7.4,.6]]){mesh(S,0x7a4a34,x,.62*s,z,.62*s,.68*s,.62*s,g);mesh(C,0x5e3626,x,1.24*s,z,.42*s,.14*s,.42*s,g)}
  // 돈자루와 짚더미
- mesh(S,0xa9742f,-3.7,.5,-4.7,.52,.6,.5,g);mesh(C,0x8a5a22,-3.7,1.12,-4.7,.2,.22,.2,g);mesh(S,0xa9742f,-3.7,1.3,-4.7,.26,.12,.26,g);
- for(const[x,z,r]of[[9.6,11.4,.2],[7.6,12.3,.5],[5.4,12.8,.1],[11.4,10,.7],[-12,8.8,.4],[-13.8,8,.1]]){const b=mesh(geo('hay',()=>new T.CapsuleGeometry(1,1.1,5,12)),0xf0b04c,x,.55,z,.58,.62,.62,g);b.rotation.set(0,r,Math.PI/2);for(const k of[-.4,.4])mesh(C,0xc98a30,x+Math.cos(r)*k,.55,z-Math.sin(r)*k,.6,.05,.6,g).rotation.set(0,r,Math.PI/2)} // 고장 난 로켓
+ mesh(S,0xa9742f,-5.1,.5,-5.4,.52,.6,.5,g);mesh(C,0x8a5a22,-5.1,1.12,-5.4,.2,.22,.2,g);mesh(S,0xa9742f,-5.1,1.3,-5.4,.26,.12,.26,g);
+ for(const[x,z,r]of[[-17,8.6,0],[-17,10.1,0],[-17,11.6,0]]){const b=mesh(geo('hay',()=>new T.CapsuleGeometry(1,1.1,5,12)),0xf0b04c,x,.55,z,.58,.62,.62,g);b.rotation.set(0,r,Math.PI/2);for(const k of[-.4,.4])mesh(C,0xc98a30,x+Math.cos(r)*k,.55,z-Math.sin(r)*k,.6,.05,.6,g).rotation.set(0,r,Math.PI/2)} // 고장 난 로켓
  const rk=new T.Group();rk.position.set(-9.6,.3,-7.6);rk.rotation.set(-.1,.4,.42);g.add(rk);mesh(C,0xf4efe6,0,1.2,0,.75,2.2,.75,rk);mesh(geo('cone',()=>new T.ConeGeometry(1,1,24)),0xe4512f,0,2.8,0,.76,1.1,.76,rk);mesh(S,0x7cc7e8,0,1.6,.62,.32,.32,.2,rk);mesh(C,0xe4512f,0,.35,0,.78,.25,.78,rk);for(const k of[-1,1])mesh(B,0xe4512f,k*.95,.3,0,.6,.9,.12,rk);mesh(S,0x7f6a50,-9.8,0,-7.6,1.9,.25,1.5,g,false);
  // 나무와 담장
- for(const[x,z,s]of[[-13,-8,1.3],[13,-8,1.2],[12.8,-2,1],[-20,1,1.1],[-17,8.5,1.3],[13,5,1.2],[12.6,11,1],[-11.5,14,1.2],[-4,15,1],[3,15.5,1.3],[9,15,1.1]]){mesh(C,0x8d6240,x,.6*s,z,.2*s,1.2*s,.2*s,g);mesh(S,0x5a9e48,x,1.9*s,z,1.15*s,1.1*s,1.15*s,g);mesh(S,0x6fb356,x+.35*s,2.4*s,z+.3*s,.7*s,.65*s,.7*s,g)}
- for(let i=-7;i<8;i++){mesh(B,0xe9dcc2,i*4,.7,-16,3.9,1.4,.5,g);mesh(B,0x46505e,i*4,1.5,-16,4.05,.22,.95,g)}
- for(let i=0;i<26;i++){const a=i*2.4,x=Math.cos(a)*(12+i%5),z=Math.sin(a)*9+5;if(x>11.6||z>12.6)mesh(S,[0xffffff,0xffd968,0xff9fb0][i%3],x,.12,z,.12,.09,.12,g,false)}
+ for(const[x,z,s]of[[-13,-8,1.3],...(G.opened?[[25,-7.6,1.2],[24.6,.5,1],[24.8,7.8,1.1]]:[[13,-8,1.2],[12.8,-2,1],[13.4,6,1.2]]),[-21,1,1.1],[-19.4,9.5,1.2],[13.6,13,1.1],[13.4,20,1.2],[-15.8,16.4,1.2],[-15.4,21,1.1],[-6,25.4,1.1],[2,25.8,1.3],[9,25.2,1.1]]){mesh(C,0x8d6240,x,.6*s,z,.2*s,1.2*s,.2*s,g);mesh(S,0x5a9e48,x,1.9*s,z,1.15*s,1.1*s,1.15*s,g);mesh(S,0x6fb356,x+.35*s,2.4*s,z+.3*s,.7*s,.65*s,.7*s,g)}
+ for(let i=-7;i<12;i++){mesh(B,0xe9dcc2,i*4,.7,-16,3.9,1.4,.5,g);mesh(B,0x46505e,i*4,1.5,-16,4.05,.22,.95,g)}
+ for(let i=0;i<26;i++){const a=i*2.4,x=Math.cos(a)*(12+i%5),z=Math.sin(a)*9+5;if(x>12.4&&!(G.opened&&z<8)||x<-15.6&&z>6.5)mesh(S,[0xffffff,0xffd968,0xff9fb0][i%3],x,.12,z,.12,.09,.12,g,false)}
 }
 function boot(){
  R3=new T.WebGLRenderer({antialias:true});R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;$('view').append(R3.domElement);
@@ -369,15 +695,42 @@ function boot(){
  mm=M4();qq=new T.Quaternion();ee=new T.Euler();pp=new T.Vector3();ss=new T.Vector3();
  makeItems();arrow=new T.Group();mesh(geo('cone',()=>new T.ConeGeometry(1,1,24)),new T.MeshLambertMaterial({color:0x2fd3ea,emissive:0x0f6f80}),0,0,0,.42,.6,.42,arrow,false).rotation.x=Math.PI;mesh(cyl(),new T.MeshLambertMaterial({color:0x2fd3ea,emissive:0x0f6f80}),0,.52,0,.18,.5,.18,arrow,false);scene.add(arrow);{const s=new T.Shape();for(const[i,p]of[[0,.75],[.6,.1],[.26,.1],[.26,-.55],[-.26,-.55],[-.26,.1],[-.6,.1]].entries())s[i?'lineTo':'moveTo'](p[0],p[1]);point=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.05,bevelThickness:.04,bevelSegments:2}),new T.MeshLambertMaterial({color:0x2fd3ea,emissive:0x0f6f80}));point.rotation.order='YXZ';point.castShadow=true;scene.add(point)}
  potGroup=[];for(let i=0;i<7;i++){const s=mesh(sph(),new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.7}),0,0,0,.1,.1,.1,scene,false);potGroup.push(s)}
- built=true;rebuild();const fit=()=>{if(!low)R3.setPixelRatio(Math.min(2,devicePixelRatio||1));R3.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit)}
+ built=true;rebuild();try{R3.compile(scene,cam)}catch{}const fit=()=>{if(!low)R3.setPixelRatio(Math.min(2,devicePixelRatio||1));R3.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit)}
 
-const billFx=()=>{if(fx.length<40)fx.push({k:'bill',a:0,x:AT.pile.x+rnd(-.6,.6),y:.5,z:-5+rnd(-.4,.4),to:G.me});sfx.cash()};
+/* 돈더미: 처음에는 천 원에 한 장, 많아질수록 천천히 높아져 끝까지 자라는 게 보입니다 */
+const bills=v=>Math.min(1000,Math.round(v<=60000?v/1000:60*(v/60000)**.5));
+const billFx=(x,z,v)=>{for(let i=0;i<2;i++)if(fx.length<90)fx.push({k:'bill',a:-i*.12,x:x+rnd(-1,1)*(z<-4?1:.3),y:.3+(z<-4?bills(v)/12*.082:0),z:z+rnd(-.5,.5)*(z<-4?1:.4),to:G.me,s:1.25});sfx.cash();buzz(10,110)};
 const payFx=p=>{if(fx.length<40)fx.push({k:'bill',a:0,x:G.me.x,y:1,z:G.me.z,to:p});sfx.spend()};
 function puff(x,z,c){if(!built)return;for(let i=0;i<14;i++){const a=i/14*TAU,m=mesh(sph(),new T.MeshBasicMaterial({color:i%2?c:0xffffff,transparent:true}),x,.5,z,.2,.2,.2,scene,false);puffs.push({m,a:0,vx:Math.cos(a)*rnd(2,4),vz:Math.sin(a)*rnd(2,4),vy:rnd(2,5)})}}
 function target(){
- const m=G.me,has=k=>m.carry.some(i=>i.k===k),p=openPads().filter(p=>p.cost-(G.paid[p.id]||0)<=G.money).sort((a,b)=>a.cost-b.cost)[0];
- if(lv('cook'))return p?[p,'']:null;
- if(p)return[p,p.crew?`${p.name} 칸 위에 서 있으면 돈을 내고 고용합니다`:`${p.name} 칸 위에 서 있으면 돈이 들어갑니다`];
+ const m=G.me,has=k=>m.carry.some(i=>i.k===k),all=openPads(),p=all.filter(p=>!p.lock&&p.cost-(G.paid[p.id]||0)<=G.money).sort((a,b)=>a.cost-b.cost)[0];
+ if(all.some(p=>p.lock&&Math.hypot(p.x-m.x,p.z-m.z)<.95))return[m,`도장이 더 필요합니다: ${undone()[0].goal}`];
+ if(G.opened){const s=st=>G.seats.filter(s=>s.st===st).sort((a,b)=>dist(a.t,m)-dist(b.t,m))[0];
+  if(near(m,AT.table)&&!G.clean.length&&demand()>0&&!lv('serve'))return[AT.wash,'깨끗한 그릇이 없습니다. 설거지를 해 주세요'];
+  if(!G.taught2){
+   if(has('d'))return[AT.wash,'빈 그릇을 설거지통에 넣으세요'];
+   if(G.sink.length)return[AT.wash,'설거지 칸에 서 있으면 그릇이 깨끗해집니다'];
+   if(s(4))return[s(4).t,'다 먹었네요. 자리에 남은 빈 그릇을 치우세요'];
+   if(G.till>0)return[AT.till,'손님이 계산하고 갔습니다. 카운터 뒤에서 돈을 챙기세요'];
+   if(s(2)&&has('b'))return[s(2).t,'기다리는 손님에게 떡국을 가져다주세요'];
+   if(s(2)||has('b'))return has('b')?[{x:DOOR,z:-2.4},'손님이 곧 자리에 앉아요']:[AT.table,'손님이 떡국을 시켰습니다. 떡국상에서 떡국을 집으세요'];
+   return[s(3)?s(3).t:{x:DOOR,z:-4},s(3)?'손님이 맛있게 먹고 있어요':'첫 손님이 들어옵니다. 가게로 가 보세요']}}
+ for(const id in POST)if(near(m,AT[POST[id]])&&jammed(id))return[m,'완성품이 가득 찼습니다. 먼저 옮겨 주세요'];
+ const th=!m.carry.length&&(lv('mill')&&!G.watered&&dry('r')?'r':thirsty());if(G.taught&&p)return[p,''];
+ if(th&&(lv('mill')||!G.pile&&!G.table.length&&!G.pot.s.length&&!G.cut.out.length&&!G.rack.length&&!G.mill.length&&ripe('r')<4)){const n={r:'논',z:'애호박 밭',c:'당근 밭'}[th],q=G.plants.filter(p=>p.k===th&&!p.w)[0];
+  return m.water>=1&&!(near(m,AT.well)&&m.water<canMax())?[q,G.taught?'':`${n}을 걸어 다니며 물을 주세요. 물을 줘야 다시 자랍니다`]:[AT.well,G.taught?'':`${n}이 말랐습니다. 우물에서 물을 뜨세요`]}
+ if(G.taught){if(!G.has.field||G.topped)return null; // 첫 고명은 한 번만 길을 알려 줍니다
+  if(has('zf'))return[AT.pot,'볶은 애호박을 냄비에 넣으세요'];
+  if(has('zc'))return[AT.fry,'썬 애호박을 아궁이로 가져가 볶으세요'];
+  if(has('z')&&(m.carry.length>=capOf(m)||!near(m,AT.field)))return[AT.chop,'애호박을 고명 도마로 가져가세요'];
+  if(G.fry.in.length&&near(m,AT.fry))return[AT.fry,'아궁이 앞에 서 있으면 고명이 볶아집니다'];
+  if(G.chop.in.length&&near(m,AT.chop))return[AT.chop,'고명 도마 앞에 서 있으면 고명을 썹니다'];
+  if(G.fry.out.length)return[AT.fout,'다 볶은 고명을 집으세요'];
+  if(G.fry.in.length)return[AT.fry,'아궁이 앞에 서서 고명을 볶으세요'];
+  if(G.chop.out.length)return[AT.ctray,'썰어 놓은 고명을 집으세요'];
+  if(G.chop.in.length)return[AT.chop,'고명 도마 앞에 서서 고명을 써세요'];
+  return[AT.field,'고명을 올리면 떡국값이 오릅니다. 애호박을 거두세요']}
+ if(p)return[p,lv('mill')?'':p.crew?`${p.name} 칸 위에 서 있으면 돈을 내고 고용합니다`:`${p.name} 칸 위에 서 있으면 돈이 들어갑니다`];
  if(G.pile>=6000||(G.pile&&!m.carry.length&&!G.table.length))return[AT.pile,'쌓인 돈을 챙기세요'];
  if(!lv('mill')&&G.mill.length&&near(m,AT.mill))return[AT.mill,'떡방아 앞에 서 있으면 쌀을 찧어 떡을 만듭니다'];
  if(!lv('cut')&&G.cut.in.length&&near(m,AT.board))return[AT.board,'도마 앞에 서 있으면 떡을 썹니다'];
@@ -393,81 +746,191 @@ function target(){
  if(G.rack.length)return[AT.rack,'다 찧은 떡을 집으세요'];
  if(!lv('mill')&&G.mill.length)return[AT.mill,'떡방아 앞에 서서 쌀을 찧으세요'];
  return[AT.paddy,'논을 걸어 다니며 쌀을 거두세요. 화면을 누른 채 끌거나 방향키로 움직입니다']}
-let camX=0,camZ=0,camD=0;
+let camX=0,camZ=0,camD=0;const zones=new Map();
 function draw(dt,now){
  for(const k in inst)for(const m of inst[k])m.count=0;const m=G.me;
  grid(G.mill.slice(-32),-10.2,.28,-.25,1,4,1,.31,.23,dt);if(pound)put('r',-8.6,.78,-.45,now*3,.7);
  grid(G.rack,-6.3,.29,-.2,2,4,.72,.26,.23,dt);
  grid(G.cut.in.slice(-24),-3.68,.42,-.15,1,3,1,.28,.23,dt);if(G.cut.in.length)put('t',-2.5,.52,-.1);if(slice)put('s',-2.05,.5,.05);
- grid(G.cut.out,-.75,.28,-.15,2,2,.56,.56,.16,dt);
- grid(G.pot.s.slice(-24),2.35,.28,-.95,1,2,1,.5,.16,dt);grid(G.pot.z.slice(-24),2.35,.28,.12,1,2,1,.27,.24,dt);grid(G.pot.j.slice(-24),2.35,.28,.8,2,1,.45,.4,.085,dt);
- grid(G.table,7,.49,-.35,3,2,.68,.6,.29,dt);grid(G.counter,0,.97,-5.2,7,2,.72,.62,.29,dt);
- for(const id in RAILS)if(G.has[id]){const r=RAILS[id];for(let d=(now*2.6)%.5;d<r.len;d+=.5){const s=r.seg.find(s=>d<=s.s+s.l)||r.seg[0],[x,z]=along(r,d);put('tick',x,.17,z,-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]))}for(const o of G.belt[id]){const[x,z]=along(r,o.d);item(o.it,x,.19,z,0,dt)}}
- if(G.has.coop){grid(G.eggs,5.4,.2,6.6,4,3,.32,.34,.3,dt);grid(G.pan.in,6.2,.27,3.2,2,2,.36,.36,.3,dt);grid(G.pan.out,9,.27,3.2,2,2,.44,.44,.085,dt)}
- gauge(bars[2],-8.6,1.95,-.6,G.mill.length&&(pound||G.tT>0)?G.tT:-1);gauge(bars[0],-2.5,1.75,-.3,G.cut.in.length&&(slice||G.tK>0)?G.tK:-1);gauge(bars[1],4.1,2.35,-.1,G.pot.s.length&&(cook||G.tC>0)?G.tC:-1); const n=Math.min(300,Math.ceil(G.pile/1000));for(let i=0;i<n;i++){const l=i/6|0;put('bill',4.9+(i%3-1)*.58,.15+l*.065,-5+((i%6/3|0)-.5)*.42,(i*7%5-2)*.02)}
- for(const p of G.plants){const s=.35+.65*Math.min(1,p.t*1.6);if(p.k==='r'){put('rl',p.x,0,p.z,p.x*5+p.z,s*1.15);const r=clamp(p.t*2-1,0,1);if(r>.05)put('rp',p.x,.8*(1-r)*0,p.z,p.x*5+p.z,1.15*(.5+.5*r));continue}put('leaf',p.x,0,p.z,p.x*3,s);const r=clamp(p.t*2-1,0,1);if(r>.05)put('zp',p.x,0,p.z,p.x*3,r)}
- fx=fx.filter(f=>(f.a+=dt*3.4)<1);for(const f of fx)put(f.k,f.x+(f.to.x-f.x)*f.a,f.y+(.6-f.y)*f.a+Math.sin(f.a*Math.PI)*1.6,f.z+(f.to.z-f.z)*f.a,f.a*7);
+ grid(G.cut.out,-.75,.26,-.15,2,2,.54,.54,.1,dt);
+ grid(G.pot.s.slice(-40),2.35,.26,-.15,1,4,1,.57,.1,dt);
+ grid(G.table,8.1,.49,-.35,3,2,.68,.6,.29,dt);grid(G.counter,0,.97,-5.2,stall()/.76|0,2,.74,.62,.29,dt);
+ for(const id in RAILS)if(railOn(id)){const r=RAILS[id];for(let d=(now*(r.v||2.6))%.5;d<r.len;d+=.5){const s=r.seg.find(s=>d<=s.s+s.l)||r.seg[0],[x,z]=along(r,d);put('tick',x,.17,z,-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]))}for(const o of G.belt[id]){const[x,z]=along(r,o.d);let y=.19;for(const it of o.its){item(it,x,y,z,0,dt);y+=H[it.k]}}}
+ if(G.has.coop)grid(G.eggs,5.6,.2,15.1,4,3,.32,.34,.3,dt);
+ if(G.has.kit){cols(G.chop.in,['z','c','k'],.78,.42,6.85,1,1,.32,dt);cols(G.chop.out,['zc','cc','kc'],3.75,.26,6.85,2,.56,.56,dt);cols(G.fry.in,['zc','cc','kc','e'],5.85,.28,6.85,2,.56,.56,dt);cols(G.fry.out,['zf','cf','kf','jf'],8.95,.26,6.85,2,.58,.58,dt);
+  cols([...G.pot.z,...G.pot.c,...G.pot.k,...G.pot.j],['zf','cf','kf','jf'],5.85,.26,-.15,1,1,.57,dt);
+  if(dice){put(dice,2.05,.53,6.85);put(CHOP[dice],2.45,.5,6.95)}
+  if(sizzle)for(const z of stoves())for(let i=0;i<3;i++)put(sizzle==='e'?'j':'b'+TOP[FRY[sizzle]],7.35+Math.cos(i*2.1)*.2,(sizzle==='e'?1:.5)+Math.abs(Math.sin(now*7+i*1.3+z))*.16,z+Math.sin(i*2.1)*.16,now*2+i,sizzle==='e'?.9:1.8);
+  gauge(bars[3],2,1.75,6.6,G.chop.in.length&&(dice||G.tP>0)?G.tP:-1);gauge(bars[4],7.35,2.1,6.6,G.fry.in.length&&(sizzle||G.tF>0)?G.tF:-1)}
+ if(!G.has.kit)for(const b of[bars[3],bars[4]])if(b.g)b.g.visible=false;gauge(bars[5],m.x,2.35,m.z,!m.act&&(m.wet>0||m.water>=1&&(near(m,AT.well)||['r','z','c'].some(dry)||G.plants.some(p=>!wetAuto(p.k)&&Math.hypot(p.x-m.x,p.z-m.z)<2)))?m.water/canMax():-1,0x4fc3f0);for(let i=0;i<TEAM_N;i++){const a=G.staff.find(a=>a.role==='haul'&&a.i===i);gauge(bars[7+i],a?.x||0,2.2,a?.z||0,a?.care&&(a.fill||a.water>0||a.wet>0)?(a.water||0)/canMax():-1,0x4fc3f0)}gauge(bars[2],-8.6,1.95,-.6,G.mill.length&&(pound||G.tT>0)?G.tT:-1);gauge(bars[0],-2.5,1.75,-.3,G.cut.in.length&&(slice||G.tK>0)?G.tK:-1);gauge(bars[1],4.1,2.35,-.1,G.pot.s.length&&(cook||G.tC>0)?G.tC:-1); for(const[v,x,z]of[[G.pile,6.1,-5.15],[G.till,13.9,-4.75]]){const n=v>0?Math.max(1,bills(v)):0;for(let i=0;i<n;i++){const l=i/12|0;put('bill',x+(i%4-1.5)*.67,.15+l*.082,z+((i%12/4|0)-1)*.43,(i*7%5-2)*.02,1.25)}}
+ if(G.opened&&!cut){grid(G.clean,10.35,.49,-.35,2,2,.54,.54,.15,dt);grid(G.sink,11.05,.28,3.2,1,2,.5,.54,.15,dt);
+  for(const s of G.seats){s.b.forEach((b,i)=>item(b,s.t.x+s.k*.27,.47,s.z+(i-(s.b.length-1)/2)*.42,0,dt))}
+  if(rinse){put('w',12.1,.72+Math.sin(now*9)*.05,3.2,now*4,1,.35);for(let i=0;i<5;i++){const u=(now*1.6+i/5)%1;put('drop',12.1+Math.cos(i*2.4)*.45*u,.85+Math.sin(u*Math.PI)*.5,3.2+Math.sin(i*2.4)*.45*u,0,.8)}}
+ }gauge(bars[6],12.1,1.9,3,G.opened&&G.sink.length&&(rinse||G.tW>0)?G.tW:-1);
+ for(const[id,z]of zones){const on=near(m,AT[id]),q=z.scale.x+((on?1.1+Math.sin(now*6)*.025:1)-z.scale.x)*Math.min(1,dt*14);z.scale.set(q,q,1);z.visible=!atTitle&&!(cut&&AT[id].shop);z.material.opacity=on?1:.82} // 들어서면 칸이 커져서 인식된 것을 알려 줍니다
+ for(let i=0;i<tier('k');i++){d0=getDoll('fan'+i,()=>{const g=new T.Group();for(const a of[0,1,2]){const b=mesh(sph(),0x8fe3ff,0,.3,0,.05,.28,.13,new T.Group());const w=new T.Group();w.rotation.x=a*TAU/3;w.add(b);g.add(w)}scene.add(g);return g});d0.position.set(3.3,1.25,14.9+i*2);d0.rotation.x=now*13}
+ for(const[x,z,n]of sprays())for(let i=0;i<8+n*6;i++){const u=(now*.9+i/(8+n*6))%1,a=i*2.4+now*1.5,r=u*2.7;put('drop',x+Math.cos(a)*r,.95+Math.sin(u*Math.PI)*.9-u*.8,z+Math.sin(a)*r*.75,0,.75)}
+ for(const p of G.plants){if(p.k!=='k'){if(p.w&&p.t<1)put('wet',p.x,0,p.z);else if(!p.w)put('drop',p.x,.95+Math.sin(now*4+p.x)*.07,p.z,0,1.25)}
+  const s=.35+.65*Math.min(1,p.t*1.6);if(p.k==='r'){put('rl',p.x,0,p.z,p.x*5+p.z,s*1.15);const r=clamp(p.t*2-1,0,1);if(r>.05)put('rp',p.x,.8*(1-r)*0,p.z,p.x*5+p.z,1.15*(.5+.5*r));continue}
+  if(p.k==='c'){put('cl',p.x,0,p.z,p.x*3,s*1.1);const r=clamp(p.t*2-1,0,1);if(r>.05)put('cp',p.x,0,p.z,0,r*1.15);continue}
+  if(p.k==='k'){put('kl',p.x,0,p.z);const r=clamp(p.t*1.6-.6,0,1);if(r>.05)put('kp',p.x,.7*(1-r),p.z,0,r);continue}put('leaf',p.x,0,p.z,p.x*3,s);const r=clamp(p.t*2-1,0,1);if(r>.05)put('zp',p.x,0,p.z,p.x*3,r)}
+ fx=fx.filter(f=>(f.a+=dt*3.4)<1);for(const f of fx)put(f.k,f.x+(f.to.x-f.x)*f.a,f.y+(.6-f.y)*f.a+Math.sin(f.a*Math.PI)*1.6,f.z+(f.to.z-f.z)*f.a,f.a*7,f.s||1);
  for(const d of dolls.values())d.keep=false;
- stack(m,dt);const hit=Math.abs(Math.sin(now*11)),tools=d=>{d.knife=new T.Group();mesh(box(),0xdfe4ea,0,.02,.2,.05,.26,.5,d.knife);mesh(box(),0x5f3d25,0,.1,-.14,.07,.09,.24,d.knife);d.knife.position.set(.3,.62,.42);d.add(d.knife);d.ladle=new T.Group();mesh(cyl(),0xb98a5b,0,.1,0,.04,1.3,.04,d.ladle);mesh(sph(),0xb98a5b,0,-.55,0,.16,.1,.16,d.ladle);d.ladle.position.set(.12,1.15,.72);d.add(d.ladle);d.mallet=new T.Group();mesh(cyl(),0x8d6240,0,.1,.4,.045,1.1,.045,d.mallet).rotation.x=1.45;mesh(cyl(),0xb98a5b,0,.0,1,.19,.6,.19,d.mallet);d.mallet.position.y=.8;d.add(d.mallet);return d},use=(d,act)=>{d.knife.visible=act==='cut';d.ladle.visible=act==='cook';d.mallet.visible=act==='mill';if(act==='mill'){const h=Math.abs(Math.sin(now*5));d.mallet.rotation.x=.1-h*1.15;d.body.rotation.x=.14-h*.24;return}if(act==='cut'){d.knife.position.y=.55+hit*.4;d.knife.rotation.x=-hit*.5;d.body.rotation.x=.1-hit*.08}else if(act==='cook'){d.ladle.position.x=Math.cos(now*4)*.22;d.ladle.position.z=.75+Math.sin(now*4)*.16;d.ladle.rotation.z=-Math.cos(now*4)*.25;d.body.rotation.z=Math.cos(now*4)*.05}else d.body.rotation.x=0};let d=getDoll(m,()=>{const d=doll('rabbit',0xe4512f);mesh(box(),0x9a6a3f,0,.62,-.42,.5,.75,.08,d.body);return tools(d)});if(m.act&&m.sp<.6){const a=Math.atan2({mill:-8.6,cut:-2.5,cook:4.1}[m.act]-m.x,-.1-m.z)-m.dir;m.dir+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*10)}pose(d,m,0,now);use(d,m.act&&m.sp<.6?m.act:'');
- for(const a of G.staff){const l=lv(a.role);stack(a,dt);d=getDoll(a.role+l,()=>doll('rabbit',LV[l]));pose(d,a,0,now);d.scale.setScalar((.84+.05*l)*(1+(a.pop||0)*.6))}
- for(const[id,x,z]of[['mill',-8.6,-1.75],['cut',-2.6,-1.2],['cook',4.1,-1.75]])if(lv(id)){const l=lv(id),k=CK[id],on={mill:pound,cut:slice,cook}[id];k.pop=Math.max(0,(k.pop||0)-dt*2);d=getDoll(id+l,()=>tools(doll('rabbit',LV[l])));pose(d,{x,z,dir:0,walk:0,sp:0},0,now);use(d,id);if(!on){({mill:d.mallet,cut:d.knife,cook:d.ladle})[id].rotation.set(0,0,0);d.body.rotation.x=0}d.scale.setScalar((.9+.05*l)*(1+k.pop*.6))} for(const c of G.cust){d=getDoll(c,()=>{const d=doll(KINDS[c.kind],COATS[c.id*4|0]);d.say=new T.Sprite(bubble(c.want));d.say.scale.set(1.15,.93,1);d.say.position.y=2.15;d.say.renderOrder=5;d.add(d.say);return d});pose(d,c,0,now);d.say.visible=!c.out&&c.z>-7.3;if(d.say.visible)d.say.material=bubble(c.want-c.got);if(c.out&&c.last)put('b',c.x+Math.sin(c.dir)*.45,.55,c.z+Math.cos(c.dir)*.45)}
- if(G.has.coop)CHICK.forEach((c,i)=>{c.w-=dt;if(c.w<0){c.w=rnd(1,3);c.tx=rnd(4.6,7.2);c.tz=rnd(7.6,9.4)}const dx=c.tx-c.x,dz=c.tz-c.z,l=Math.hypot(dx,dz);if(l>.1){c.x+=dx/l*dt*.8;c.z+=dz/l*dt*.8;c.dir=Math.atan2(dx,dz)}d=getDoll(c,()=>{const g=new T.Group(),S=sph();mesh(S,0xfffaf0,0,.32,0,.27,.27,.34,g);mesh(S,0xfffaf0,0,.6,.22,.17,.19,.17,g);mesh(S,0xe03c31,0,.8,.2,.05,.1,.12,g);mesh(geo('cone',()=>new T.ConeGeometry(1,1,24)),0xf6a623,0,.58,.42,.06,.14,.06,g).rotation.x=1.57;for(const k of[-1,1])mesh(S,0x2c1a16,k*.12,.64,.33,.03,.03,.03,g,false);mesh(S,0xfffaf0,0,.45,-.32,.1,.2,.12,g);scene.add(g);return g});d.position.set(c.x,l>.1?Math.abs(Math.sin(now*12+i))*.05:0,c.z);d.rotation.y=c.dir;d.rotation.x=l>.1?0:Math.max(0,Math.sin(now*5+i*2))*.35});
+ stack(m,dt);const hit=Math.abs(Math.sin(now*11)),tools=d=>{d.knife=new T.Group();mesh(box(),0xdfe4ea,0,.02,.2,.05,.26,.5,d.knife);mesh(box(),0x5f3d25,0,.1,-.14,.07,.09,.24,d.knife);d.knife.position.set(.3,.62,.42);d.add(d.knife);d.ladle=new T.Group();d.stick=mesh(cyl(),0xb98a5b,0,0,.5,.045,1,.045,d.ladle);d.stick.rotation.x=Math.PI/2;d.scoop=mesh(sph(),0xb98a5b,0,0,1,.18,.12,.18,d.ladle);d.ladle.position.set(.3,.85,.3);d.add(d.ladle);d.mallet=new T.Group();mesh(cyl(),0x8d6240,0,.1,.4,.045,1.1,.045,d.mallet).rotation.x=1.45;mesh(cyl(),0xb98a5b,0,.0,1,.19,.6,.19,d.mallet);d.mallet.position.y=.8;d.add(d.mallet);return d},SPOT={mill:[-8.6,-.4,.7],cut:[-2.5,-.1,.5],chop:[2,6.8,.5],wash:[12.1,3.2,.8]},spotOf=(act,z)=>{const n=a=>a.reduce((p,q)=>Math.abs(q-z)<Math.abs(p-z)?q:p);return act==='cook'?[4.1,n(pots()),1.35]:act==='fry'?[7.35,n(stoves()),1.08]:SPOT[act]},aim=new T.Vector3(),hand=new T.Vector3(),use=(d,act,run=true)=>{const p=spotOf(act,d.position.z),away=p?Math.hypot(d.position.x-p[0],d.position.z-p[1]):0;act={chop:'cut',fry:'cook'}[act]||act;
+  if(act==='cut')d.knife.position.z=clamp(away-.3,.42,1.25);if(act==='mill')d.mallet.position.z=clamp(away-1.15,0,.6);
+  if(act==='cook'){const a=run?now*4:0;aim.set(p[0]+Math.cos(a)*.32,p[2],p[1]+Math.sin(a)*.24);d.ladle.lookAt(aim);d.ladle.getWorldPosition(hand);const L=hand.distanceTo(aim)/d.scale.x;d.stick.scale.y=L;d.stick.position.z=L/2;d.scoop.position.z=L}d.knife.visible=act==='cut';d.ladle.visible=act==='cook';d.mallet.visible=act==='mill';if(act==='mill'){const h=Math.abs(Math.sin(now*5));d.mallet.rotation.x=.1-h*1.15;d.body.rotation.x=.14-h*.24;return}if(act==='cut'){d.knife.position.y=.55+hit*.4;d.knife.rotation.x=-hit*.5;d.body.rotation.x=.1-hit*.08}else if(act==='cook'){if(run)d.body.rotation.z=Math.cos(now*4)*.05}else d.body.rotation.x=act==='wash'&&run?.16+Math.sin(now*9)*.07:0};let d=getDoll(m,()=>{const d=doll('rabbit',0xe4512f);mesh(box(),0x9a6a3f,0,.62,-.42,.5,.75,.08,d.body);return tools(d)});const face=a=>{if(!a.act||a.sp>=.6)return;const p=spotOf(a.act,a.z),r=Math.atan2(p[0]-a.x,p[1]-a.z)-a.dir;a.dir+=Math.atan2(Math.sin(r),Math.cos(r))*Math.min(1,dt*10)};face(m);pose(d,m,0,now);use(d,m.act&&m.sp<.6?m.act:'');
+ for(const a of G.staff){const l=rank(a.role);stack(a,dt);d=getDoll(a.role+a.i+'-'+l,()=>tools(doll('rabbit',LV[l])));face(a);pose(d,a,0,now);use(d,a.act&&a.sp<.6?a.act:'');d.scale.setScalar((.84+.05*l)*(1+(a.pop||0)*.6))}
+ for(const[id,x,z]of[['mill',-8.6,-1.75],['cut',-2.6,-1.2],['cook',4.1,G.has.pot2?-1.95:-1.75],['chop',2,5.85],['fry',7.35,G.has.fry2?4.2:5.7]])if(lv(id)){const l=lv(id),k=CK[id],on={mill:pound,cut:slice,cook,chop:dice,fry:sizzle}[id];k.pop=Math.max(0,(k.pop||0)-dt*2);d=getDoll(id+l,()=>tools(doll('rabbit',LV[l])));pose(d,{x,z,dir:0,walk:0,sp:0},0,now);use(d,id,!!on);if(!on){({mill:d.mallet,cut:d.knife,chop:d.knife})[id]?.rotation.set(0,0,0);d.body.rotation.x=0}d.scale.setScalar((.9+.05*l)*(1+k.pop*.6))} for(const c of G.opened?[...G.cust,...G.guests]:G.cust){d=getDoll(c,()=>{const d=doll(KINDS[c.kind],COATS[c.id*4|0]);d.say=new T.Sprite(bubble(c.want));d.say.scale.set(1.15,.93,1);d.say.position.y=2.15;d.say.renderOrder=5;d.add(d.say);return d});pose(d,c,0,now);{const s=c.seat,sit=s&&s.g===c&&!c.path.length;d.say.visible=c.hall?!!sit&&s.st===2:!c.out&&c.z>-7.3;if(!sit)d.body.rotation.x=0;if(s){if(sit)d.position.y=.07;d.body.rotation.x=sit&&s.st===3?.14+Math.sin(now*8+c.x)*.1:0}}if(d.say.visible)d.say.material=bubble(c.want-c.got);if(c.out&&c.last)put('b',c.x+Math.sin(c.dir)*.45,.55,c.z+Math.cos(c.dir)*.45)}
+ if(G.has.coop)CHICK.slice(0,hens()).forEach((c,i)=>{c.w-=dt;if(c.w<0){c.w=rnd(1,3);c.tx=rnd(4.7,9.3);c.tz=rnd(17.4,20.4)}const dx=c.tx-c.x,dz=c.tz-c.z,l=Math.hypot(dx,dz);if(l>.1){c.x+=dx/l*dt*.8;c.z+=dz/l*dt*.8;c.dir=Math.atan2(dx,dz)}d=getDoll(c,()=>{const g=new T.Group(),S=sph();mesh(S,0xfffaf0,0,.32,0,.27,.27,.34,g);mesh(S,0xfffaf0,0,.6,.22,.17,.19,.17,g);mesh(S,0xe03c31,0,.8,.2,.05,.1,.12,g);mesh(geo('cone',()=>new T.ConeGeometry(1,1,24)),0xf6a623,0,.58,.42,.06,.14,.06,g).rotation.x=1.57;for(const k of[-1,1])mesh(S,0x2c1a16,k*.12,.64,.33,.03,.03,.03,g,false);mesh(S,0xfffaf0,0,.45,-.32,.1,.2,.12,g);scene.add(g);return g});d.position.set(c.x,l>.1?Math.abs(Math.sin(now*12+i))*.05:0,c.z);d.rotation.y=c.dir;d.rotation.x=l>.1?0:Math.max(0,Math.sin(now*5+i*2))*.35});
  for(const[k,d]of dolls)if(!d.keep){scene.remove(d);dolls.delete(k)}
  for(const k in inst)for(const q of inst[k])q.instanceMatrix.needsUpdate=true;
- potGroup.forEach((s,i)=>{const a=(now*(cook?.7:.25)+i/7)%1;s.position.set(4.1+Math.sin(i*2.6)*.5,1.35+a*1.8,.1+Math.cos(i*1.9)*.4);s.scale.setScalar(.09+a*.24);s.material.opacity=(cook?.65:.25)*(1-a)});
+ potGroup.forEach((s,i)=>{const a=(now*(cook?.7:.25)+i/7)%1;const zs=pots();s.position.set(4.1+Math.sin(i*2.6)*.5*potR(),1.35+a*1.8,zs[i%zs.length]+Math.cos(i*1.9)*.4*potR());s.scale.setScalar(.09+a*.24);s.material.opacity=(cook?.65:.25)*(1-a)});
  puffs=puffs.filter(p=>{p.a+=dt*1.5;p.vy-=dt*11;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.position.y=Math.max(.1,p.m.position.y+p.vy*dt);p.m.material.opacity=1-p.a;if(p.a>=1){scene.remove(p.m);p.m.material.dispose();return false}return true});
  // 구매 칸
- const open=openPads();for(const[id,o]of padMesh)if(!open.some(p=>p.id===id)){scene.remove(o);o.material.map.dispose();padMesh.delete(id)}
- for(const p of open){let o=padMesh.get(p.id);const left=p.cost-(G.paid[p.id]||0);if(!o){const tx=board(256,256,g=>drawPad(g,p,left));o=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,.05,p.z);o.last=left+p.name;scene.add(o);padMesh.set(p.id,o)}
-  if(o.last!==left+p.name){o.last=left+p.name;drawPad(o.material.map.image.getContext('2d'),p,left);o.material.map.needsUpdate=true}
-  o.scale.setScalar(2.15+(left<=G.money?Math.sin(now*5)*.07:0))}
- const tg=G.seen?target():null;arrow.visible=!!tg;if(tg){arrow.position.set(tg[0].x,2.5+Math.sin(now*5)*.2,tg[0].z);arrow.rotation.y=now*2}
+ const open=atTitle?[]:openPads();for(const[id,o]of padMesh)if(!open.some(p=>p.id===id)){scene.remove(o);o.material.map.dispose();padMesh.delete(id)}
+ for(const p of open){let o=padMesh.get(p.id);const left=p.cost-(G.paid[p.id]||0);const mark=left+p.name+p.sub;if(!o){const tx=board(256,256,g=>drawPad(g,p,left));o=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,.05,p.z);o.last=mark;scene.add(o);padMesh.set(p.id,o)}
+  if(o.last!==mark){o.last=mark;drawPad(o.material.map.image.getContext('2d'),p,left);o.material.map.needsUpdate=true}
+  o.scale.setScalar(1.92+(!p.lock&&left<=G.money?Math.sin(now*5)*.07:0))}
+ const tg=G.seen&&!cut?target():null;arrow.visible=!!tg;if(tg){arrow.position.set(tg[0].x,2.5+Math.sin(now*5)*.2,tg[0].z);arrow.rotation.y=now*2}
  {const far=tg&&dist(m,tg[0])>2.6;point.visible=!!far;if(far){const a=Math.atan2(tg[0].x-m.x,tg[0].z-m.z),r=1.5+Math.sin(now*6)*.12;point.position.set(m.x+Math.sin(a)*r,.12,m.z+Math.cos(a)*r);point.rotation.set(-Math.PI/2,a+Math.PI,0,'YXZ')}}
  // 카메라: 등짐이 높아지면 뒤로 물러납니다
- const want=Math.max(23,13/Math.tan(cam.fov*Math.PI/360)/2/Math.min(1,cam.aspect))+(m.top||0)*1.15;camD=camD?camD+(want-camD)*Math.min(1,dt*2):want;const k=Math.min(1,dt*6);camX+=(m.x*.97-camX)*k;camZ+=(m.z-.9-camZ)*k;
+ const want=(cut?1.45:1)*Math.max(23,13/Math.tan(cam.fov*Math.PI/360)/2/Math.min(1,cam.aspect))+(m.top||0)*1.15;camD=camD?camD+(want-camD)*Math.min(1,dt*2):want;const k=Math.min(1,dt*6);camX+=((cut?14.5:m.x*.97)-camX)*(cut?k*.5:k);camZ+=((cut?-1.5:m.z-.9)-camZ)*(cut?k*.5:k);
  jolt=Math.max(0,jolt-dt*3);const up=(m.top||0)*.42;cam.position.set(camX+Math.sin(YAW)*camD*.67,camD*.76+up,camZ+Math.cos(YAW)*camD*.67);cam.lookAt(camX,.4+up+Math.sin(jolt*20)*jolt*.12,camZ);
+ if(titleMix>0)titleView(dt,now,.4+up);
  sun.position.set(camX-9,20,camZ+7);sun.target.position.set(camX,0,camZ-1);R3.render(scene,cam)}
-let low=0;const bars=[{},{},{}];function gauge(b,x,y,z,v){if(!b.g){b.g=new T.Group();mesh(box(),new T.MeshBasicMaterial({color:0x3a2018}),0,0,0,1.3,.24,.02,b.g,false);b.f=mesh(box(),new T.MeshBasicMaterial({color:0xffd968}),0,0,.03,1.2,.15,.02,b.g,false);b.g.rotation.set(-.8,YAW,0,'YXZ');scene.add(b.g)}b.g.visible=v>=0;if(v>=0){v=clamp(v,.02,1);b.g.position.set(x,y,z);b.f.scale.x=1.2*v;b.f.position.x=-.6*(1-v)}}
-const CHICK=[0,1,2].map(i=>({x:5+i,z:8.2,dir:0,w:i,tx:5+i,tz:8.2}));
+/* 타이틀 카메라: 포장마차를 천천히 둘러보다가, 시작하면 주인공에게 미끄러지듯 다가갑니다. 가로 화면은 글자 자리만큼 포장마차를 오른쪽으로 밉니다 */
+function titleView(dt,now,y){
+ if(atTitle){titleMix=1;camX=0;camZ=-2}else titleMix=Math.max(0,titleMix-dt*.9);
+ const k=titleMix*titleMix*(3-2*titleMix),a=.34+Math.sin(now*.12)*.13,t=Math.tan(cam.fov*Math.PI/360),wide=cam.aspect>1,D=wide?18:clamp(4.4/(t*cam.aspect),18,32),s=wide?D*t*cam.aspect*.36:0;
+ const look=new T.Vector3(.6-Math.cos(a)*s,wide?1.1:2.2,-3.4+Math.sin(a)*s),eye=new T.Vector3(Math.sin(a)*.88,.47,Math.cos(a)*.88).multiplyScalar(D).add(look);
+ cam.position.lerp(eye,k);cam.lookAt(look.lerp(new T.Vector3(camX,y,camZ),1-k))}
+let low=0,d0=null;const bars=Array.from({length:7+TEAM_N},()=>({}));
+/* 개업 장면: 천막이 걷히고 기와집이 뚝딱 올라갑니다 */
+let cut=null;
+function opening(){letGo();G.opened=1;initHall();rebuild();const n=hallG.children.length;cut={a:0,n:0,kids:hallG.children.map((o,i)=>({o,s:o.scale.clone(),at:.9+i/n*2.4}))};for(const k of cut.kids)k.o.scale.setScalar(.0001);puff(0,-5.5,0xe4512f);sfx.stamp()}
+function cutStep(dt){cut.a+=dt;let up=0;for(const k of cut.kids){const u=clamp((cut.a-k.at)*3.4,0,1),v=u-1,e=u>0?1+2.7*v*v*v+1.7*v*v:0;if(u>0)up++;k.o.scale.copy(k.s).multiplyScalar(Math.max(.0001,e))}
+ if(up>=cut.n+7){cut.n=up;sfx.thud();buzz(15);const o=cut.kids[up-1].o.position;puff(o.x||16,Math.min(5,o.z),0xffd968)}
+ if(cut.a>4){for(const k of cut.kids)k.o.scale.copy(k.s);cut=null;save();sfx.open();ending()}}function gauge(b,x,y,z,v,c=0xffd968){if(!b.g){b.g=new T.Group();mesh(box(),new T.MeshBasicMaterial({color:0x3a2018}),0,0,0,1.3,.24,.02,b.g,false);b.f=mesh(box(),new T.MeshBasicMaterial({color:c}),0,0,.03,1.2,.15,.02,b.g,false);b.g.rotation.set(-.8,YAW,0,'YXZ');scene.add(b.g)}b.g.visible=v>=0&&!atTitle;if(v>=0){v=clamp(v,.02,1);b.g.position.set(x,y,z);b.f.scale.x=1.2*v;b.f.position.x=-.6*(1-v)}}
+const CHICK=[0,1,2,3,4,5,6,7].map(i=>({x:5+i%4*1.3,z:18+(i>>2)*1.4,dir:0,w:i*.4,tx:5+i%4*1.3,tz:18+(i>>2)*1.4}));
 
 /* ───────── 소리 ───────── */
-let ac=null,sT={};
-function tone(k,gap,f,d,type='sine',v=.1,to){const n=performance.now();if(G.mute||!ac||ac.state!=='running'||n-(sT[k]||0)<gap)return;sT[k]=n;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
-const sfx={thud:()=>tone('m',60,120,.12,'sine',.2,60),chop:()=>tone('h',60,190,.07,'square',.06,90),pick:n=>tone('p',35,300*2**(Math.min(30,n)/14),.09,'triangle',.12),put:n=>tone('u',35,240*2**(Math.min(30,n)/18),.08,'sine',.12),cash:()=>tone('c',55,1100,.07,'square',.025,1500),spend:()=>tone('s',60,700,.06,'square',.02,520),pay:()=>tone('y',60,880,.12,'triangle',.05,1320),open:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone('o'+i,0,f,.3,'triangle',.11),i*85))};
-const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch{}};
+let ac=null,sT={},gain=0,gainT=0;
+/* 설정은 진행 기록과 따로 저장해서, 처음부터 다시 해도 그대로입니다. 소리는 0~1, 진동은 0 또는 1 */
+const OPT='moon-rabbit-opt',opt={bgm:.6,sfx:.8,vib:1};let optSaved=false;try{const o=JSON.parse(localStorage.getItem(OPT));if(o){optSaved=true;for(const k in opt)if(typeof o[k]==='number')opt[k]=clamp(o[k],0,1)}}catch{}
+const keepOpt=()=>{optSaved=true;try{localStorage.setItem(OPT,JSON.stringify(opt))}catch{}};
+let bT=0;const buzz=(p,gap=0)=>{const n=performance.now();if(!opt.vib||n-bT<gap||navigator.userActivation?.hasBeenActive===false)return;bT=n;try{navigator.vibrate?.(p)}catch{}};
+function tone(k,gap,f,d,type='sine',v=.1,to){const n=performance.now();if(!opt.sfx||!ac||ac.state!=='running'||n-(sT[k]||0)<gap)return;v*=opt.sfx*1.25;sT[k]=n;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}
+const sfx={stamp:()=>{tone('g',0,150,.22,'sine',.35,48);setTimeout(()=>sfx.open(),130)},water:()=>tone('w',90,520,.09,'sine',.05,300),thud:()=>tone('m',60,120,.12,'sine',.2,60),chop:()=>tone('h',60,190,.07,'square',.06,90),pick:n=>tone('p',35,300*2**(Math.min(30,n)/14),.09,'triangle',.12),put:n=>tone('u',35,240*2**(Math.min(30,n)/18),.08,'sine',.12),cash:()=>{const f=900*2**(Math.min(18,Math.log2(1+gain/3000)*2)/18);tone('c',55,f,.07,'square',.025,f*1.35)},spend:()=>tone('s',60,700,.06,'square',.02,520),pay:()=>tone('y',60,880,.12,'triangle',.05,1320),open:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone('o'+i,0,f,.3,'triangle',.11),i*85))};
+const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});music()}catch{}};
+/* 배경음악: 우리 장단(12박)에 다섯 음으로 지은 곡을 그 자리에서 연주합니다. [음, 길이], -1은 쉼 */
+const SONG=(()=>{const A=[[[3,3],[4,2],[3,1],[2,3],[1,3]],[[0,3],[1,2],[2,1],[1,6]],[[2,3],[3,2],[4,1],[3,3],[2,3]],[[1,2],[0,1],[1,3],[2,6]]],B=[[[5,3],[4,2],[5,1],[6,3],[5,3]],[[4,3],[3,2],[4,1],[3,6]],[[4,2],[3,1],[2,3],[1,2],[2,1],[3,3]],[[2,3],[1,2],[0,1],[2,6]]],C=[[[0,6],[2,3],[1,3]],[[3,9],[-1,3]],[[4,3],[3,3],[2,3],[1,3]],[[2,9],[-1,3]]],a=[48,43,45,48],b=[48,45,43,48],c=[43,43,45,48];
+ return[[A,a,1],[B,b,1],[A,a,1],[C,c,0],[B,b,1]].flatMap(([m,r,d])=>m.map((n,i)=>({n,r:r[i],d})))})(),TUNE=[67,69,72,74,76,79,81],BEAT=.205;
+let bus=null,hiss=null,barT=0,barN=0,timer=0;const hz=n=>440*2**((n-69)/12);
+function pluck(t,n,d,v){for(const[type,k,g]of[['triangle',1,1],['sine',2,.28]]){const o=ac.createOscillator(),a=ac.createGain(),f=hz(n)*k;o.type=type;o.frequency.setValueAtTime(f*.985,t);o.frequency.exponentialRampToValueAtTime(f,t+.045);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v*g,t+.008);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(bus);o.start(t);o.stop(t+d+.02)}}
+function drum(t,v,low){const a=ac.createGain();a.connect(bus);if(low){const o=ac.createOscillator();o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(62,t+.16);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(a);o.start(t);o.stop(t+.25);return}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=hiss;f.type='bandpass';f.frequency.value=1900;f.Q.value=1.4;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.07);s.connect(f).connect(a);s.start(t,Math.random()*.3,.08)}
+function playBar(t,b){let q=0;for(const[n,l]of b.n){if(n>=0)pluck(t+q*BEAT,TUNE[n],Math.min(1.5,l*BEAT*1.5+.25),.17);q+=l}
+ pluck(t,b.r,1.6,.17);pluck(t+6*BEAT,b.r+7,1.2,.1);for(const[s,v,low]of b.d?[[0,.3,1],[0,.13],[3,.12],[5,.05],[6,.24,1],[9,.13],[10,.05],[11,.07]]:[[0,.2,1],[9,.07]])drum(t+s*BEAT,v,low)}
+function music(){if(timer||!ac)return;bus=ac.createGain();bus.gain.value=opt.bgm;bus.connect(ac.destination);hiss=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const h=hiss.getChannelData(0);for(let i=0;i<h.length;i++)h[i]=Math.random()*2-1;
+ timer=setInterval(()=>{if(!opt.bgm||ac.state!=='running')return;if(barT<ac.currentTime)barT=ac.currentTime+.08;while(barT<ac.currentTime+.5){playBar(barT,SONG[barN++%SONG.length]);barT+=BEAT*12}},120)}
+const volume=()=>{if(bus)bus.gain.setTargetAtTime(opt.bgm,ac.currentTime,.05)};
+document.addEventListener('visibilitychange',()=>{if(!ac)return;(document.hidden?ac.suspend():ac.resume()).catch(()=>{})}); // 다른 창을 보는 동안에는 조용히
 
 /* ───────── 조작 ───────── */
-const keys={},DIR={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};let stick=null;
-addEventListener('keydown',e=>{if(DIR[e.code]){keys[e.code]=1;wake();e.preventDefault()}});addEventListener('keyup',e=>delete keys[e.code]);addEventListener('blur',()=>{for(const k in keys)delete keys[k];stick=null;$('stick').hidden=true});
-const V=$('view');V.onpointerdown=e=>{if(stick)return;wake();stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};try{V.setPointerCapture(e.pointerId)}catch{}const s=$('stick');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstElementChild.style.transform='';s.hidden=false};
+const keys={},DIR={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};let stick=null;const letGo=()=>{stick=null;$('stick').hidden=true};
+/* 휴대폰: 브라우저의 밀기, 확대, 꾹 누르기 메뉴를 막습니다. 소리 막대만 그대로 둡니다 */
+for(const k of['touchmove','gesturestart','gesturechange','dblclick','contextmenu','selectstart','dragstart'])document.addEventListener(k,e=>{if(e.target.type!=='range'&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('scroll',()=>scrollTo(0,0));document.addEventListener('visibilitychange',letGo);for(const k of['touchend','touchcancel'])addEventListener(k,e=>{if(!e.touches.length)letGo()}); // 손을 뗀 신호를 놓쳐도 화면에 손가락이 없으면 멈춥니다
+addEventListener('keydown',e=>{if(DIR[e.code]){keys[e.code]=1;wake();e.preventDefault()}});addEventListener('keyup',e=>delete keys[e.code]);addEventListener('blur',()=>{for(const k in keys)delete keys[k];letGo()});
+const V=$('view');V.onpointerdown=e=>{if(atTitle||stick&&!e.isPrimary)return;wake();stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};try{V.setPointerCapture(e.pointerId)}catch{}const s=$('stick');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstElementChild.style.transform='';s.hidden=false};
 V.onpointermove=e=>{if(!stick||stick.id!==e.pointerId)return;const dx=e.clientX-stick.x,dy=e.clientY-stick.y,l=Math.hypot(dx,dy)||1,c=Math.min(l,46);stick.dx=dx/l*c/46;stick.dy=dy/l*c/46;$('stick').firstElementChild.style.transform=`translate(${dx/l*c}px,${dy/l*c}px)`};
-V.onpointerup=V.onpointercancel=e=>{if(stick?.id===e.pointerId){stick=null;$('stick').hidden=true}};
+V.onpointerup=V.onpointercancel=V.onlostpointercapture=e=>{if(stick?.id===e.pointerId)letGo()};
 
 /* ───────── 화면 글자와 저장 ───────── */
 const text=(e,s)=>{if(e.textContent!==s)e.textContent=s};
-function ui(){const t=G.seen?target():null;text($('cash'),won(G.money));$('bar').style.width=PADS.filter(p=>G.has[p.id]).length/PADS.length*100+'%';$('hint').hidden=!(t&&t[1]);if(t)text($('hint'),t[1]);text($('mute'),G.mute?'소리 끔':'소리 켬');if(G.has.shop){$('s1').style.color='var(--per)';$('s1').style.fontWeight=700}else $('s1').style=''}
-let after;const show=(t,p,b,f)=>{text($('mT'),t);text($('mP'),p);text($('go'),b);after=f;$('modal').hidden=false;$('go').focus()};
+function ui(){const t=G.seen&&!cut?target():null;text($('name'),G.opened?'달토끼 떡국집':'달토끼 포장마차');stampUi();const tip=!!(t&&t[1]);$('hint').hidden=!tip||gainT>0;if(t)text($('hint'),t[1]);$('menu').hidden=!G.price;if(G.price)text($('menu'),G.opened?`포장 ${won(G.price)} · 자리 ${won(G.price*HALL_X)}`:`한 그릇 ${won(G.price)}${G.kinds?` · 고명 ${G.kinds}가지`:''}`)}
+/* 도장: 위쪽에는 작은 칸 다섯 개, 누르면 여권이 펼쳐집니다. 칸 둘레의 노란 띠가 얼마나 찼는지 보여 줍니다 */
+const el2=(tag,cls,s='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=s;return e};
+let pg=0;const nowPg=()=>G.taught2?1:0;
+const slots=ALL.map((s,i)=>{const a=el2('span','st j',s.name),li=el2('li',''),b=el2('span','st j',s.name),d=el2('div',''),v=el2('small',''),t=el2('strong','',s.goal);d.append(t,v);li.append(b,d);$('row5').append(a);$('page').append(li);if(s.soon)a.style.opacity=li.style.opacity=.5;return{s,a,b,v,li,p:i<STAMPS.length?0:1}});
+function stampUi(){const wait=new Set(stq);$('trip').hidden=G.opened?!G.taught2:!G.taught&&!Object.keys(G.st).length;$('s1').disabled=!G.taught2;for(const i of[0,1])$('s'+i).classList.toggle('now',pg===i);for(const{s,a,b,v,li,p}of slots){a.hidden=p!==nowPg();li.hidden=p!==pg;const on=!!G.st[s.id]&&!wait.has(s),c=Math.min(s.max,s.now());for(const e of[a,b]){e.classList.toggle('on',on);e.style.setProperty('--p',c/s.max*100+'%')}
+ text(v,s.soon?'':on?'도장을 받았습니다':s.id==='shop'?`보증금 ${short(PADS.find(p=>p.id==='shop').cost-(G.paid.shop||0))} 원`:`${c}/${s.max} · 선물 ${short(s.gift)} 원`)}}
+const stq=[];function stampFx(){const s=stq[0];if(!s)return;const e=$('stampFx');text($('fxS'),s.name);text($('fxT'),s.gift?`${s.name} 도장! 선물 +${short(s.gift)} 원`:`${s.name} 도장!`);e.hidden=true;void e.offsetWidth;e.hidden=false;setTimeout(()=>{sfx.stamp();buzz([60,40,30]);jolt=1.4},190);setTimeout(()=>{if(stq[0]!==s)return;e.hidden=true;stq.shift();stampUi();save();stampFx()},2100)}
+for(const i of[0,1])$('s'+i).onclick=()=>{pg=i;stampUi()};
+$('trip').onclick=()=>{wake();letGo();pg=nowPg();stampUi();$('pass').hidden=false;$('passX').focus()};$('passX').onclick=()=>{$('pass').hidden=true};$('pass').onclick=e=>{if(e.target===$('pass'))$('pass').hidden=true};
+/* 돈 숫자는 차르륵 올라가고, 챙긴 돈은 머리 위에 크게 뜹니다 */
+let shown=null;function cashUp(dt){const g=G.money,d=g-(shown??g);shown=Math.abs(d)<600?g:shown+d*Math.min(1,dt*9);text($('cash'),won(shown===g?g:Math.round(shown/100)*100));
+ gainT-=dt;const e=$('gain');if(gainT<=0){gain=0;e.hidden=true;$('cash').style.transform='';return}$('cash').style.transform=`scale(${1.07+Math.sin(performance.now()/45)*.03})`;
+ pp.set(G.me.x,2.7+Math.min(4,G.me.top||0),G.me.z).project(cam);e.hidden=false;text(e,'+'+won(gain));e.style.left=clamp((pp.x+1)/2*innerWidth,90,innerWidth-90)+'px';e.style.top=Math.max(150,(1-pp.y)/2*innerHeight)+'px';e.style.fontSize=clamp(20+Math.log10(gain/1000)*8,20,52)+'px';e.style.opacity=clamp(gainT*3,0,1)}
+let after;const show=(t,p,b,f,no)=>{text($('mT'),t);text($('mP'),p);text($('go'),b);after=f;$('no').hidden=!no;letGo();$('modal').hidden=false;$(no?'no':'go').focus()};
+$('no').onclick=()=>{$('modal').hidden=true};
 $('go').onclick=()=>{$('modal').hidden=true;wake();after?.()};
-const intro=()=>show('달토끼 포장마차','로켓이 고장 나 지구에 떨어진 달토끼들.\n고향으로 돌아가려면 돈이 필요합니다.\n쌀을 거두고 떡을 찧어 떡국 장사를 시작해 봅시다.','장사 시작',()=>{G.seen=true;ui()});
-const ending=()=>show('드디어 가게를 열었습니다',`포장마차에서 떡국 ${G.sold.toLocaleString('ko-KR')}그릇을 팔았습니다.\n걸린 시간 ${Math.round(G.time/60)}분\n\n이번 버전은 여기까지입니다. 달까지는 아직 멀었어요.`,'계속 장사하기');
-const pack=()=>({v:2,money:G.money+G.pile,earned:G.earned,sold:G.sold,time:G.time,has:G.has,crew:G.crew,paid:G.paid,mute:G.mute,seen:G.seen});function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}}
-function load(d){if(d?.v!==2)return false;G=Object.assign(blank(),d);G.plants=plots();if(lv('cut')&&!lv('mill'))G.crew.mill=1;for(const[i,r]of HAULERS.entries())if(lv(r))G.staff.push(actor([-11,-2,4][i],[3.5,6,6][i],{role:r}));return true}
-$('mute').onclick=()=>{G.mute=!G.mute;wake();ui();save()};
-let sure=0;$('reset').onclick=()=>{if(Date.now()-sure>3500){sure=Date.now();text($('reset'),'정말요? 한 번 더');setTimeout(()=>text($('reset'),'처음부터'),3500);return}sure=0;G=blank();save();rebuild();ui();text($('reset'),'처음부터');intro()};
+const intro=()=>show('달토끼 포장마차','로켓이 고장 나 지구에 떨어진 달토끼들.\n고향으로 돌아가려면 돈이 필요합니다.\n떡국 장사로 소문이 나면 건물주 두꺼비가 가게를 내준대요.','장사 시작',()=>{G.seen=true;ui()});
+const ending=()=>show('달토끼 떡국집 개업',`포장마차에서 떡국 ${G.sold.toLocaleString('ko-KR')}그릇을 팔아 가게를 열었습니다.\n\n이제 손님이 자리에 앉아 먹고 갑니다. 떡국을 나르고, 빈 그릇을 치우고, 설거지까지 해 보세요. 자리 손님은 떡국값을 ${HALL_X}배로 내고, 나가면서 카운터에서 계산합니다.`,'첫 손님 맞이하기');
+/* 쌓아 둔 재료도 저장합니다. 물건은 이름만 이어 적고, 떡국은 올린 고명을 숫자 하나로 적습니다 */
+const jar=a=>a.map(i=>i.k==='b'?'b'+TOPS.reduce((n,k,q)=>n+(i.on?.[k]?1<<q:0),0):i.k).join();
+const unjar=s=>String(s||'').split(',').flatMap(w=>w[0]==='b'?[{k:'b',t:1,on:Object.fromEntries(TOPS.filter((_,q)=>w.slice(1)>>q&1).map(k=>[k,true]))}]:H[w]?[{k:w,t:1}]:[]);
+const PILES={rack:g=>g.rack,cutI:g=>g.cut.in,cutO:g=>g.cut.out,chopI:g=>g.chop.in,chopO:g=>g.chop.out,fryI:g=>g.fry.in,fryO:g=>g.fry.out,potS:g=>g.pot.s,potZ:g=>g.pot.z,potC:g=>g.pot.c,potK:g=>g.pot.k,potJ:g=>g.pot.j,table:g=>g.table,counter:g=>g.counter,eggs:g=>g.eggs,mill:g=>g.mill,sink:g=>g.sink,me:g=>g.me.carry};
+const spot=p=>p.k+p.x.toFixed(2)+','+p.z.toFixed(2);
+function goods(){const o={p:{},b:{},s:{},water:G.me.water||0};for(const k in PILES)o.p[k]=jar(PILES[k](G));for(const k in G.belt)o.b[k]=G.belt[k].map(b=>[+b.d.toFixed(2),jar(b.its)]);for(const a of G.staff)o.s[a.role+a.i]=jar(a.carry);
+ const m=new Map(G.plants.map(p=>[spot(p),p]));o.g=plots().map(p=>{const q=m.get(spot(p));return q?+(q.t+(q.w?0:10)).toFixed(2):10}); // 마른 자리는 10을 더해 적습니다
+ o.t=G.seats.map(s=>s.st>2?s.b.length:0);const served=G.seats.flatMap(s=>s.st===2?s.b:[]);if(served.length)o.p.table=[o.p.table,jar(served)].filter(Boolean).join(); // 덜 받은 손님 떡국은 상으로 되돌리고, 먹던 그릇은 빈 그릇으로 남깁니다
+ return o}
+function ungoods(o){if(!o?.p)return;for(const k in PILES)PILES[k](G).push(...unjar(o.p[k]));for(const k in G.belt)G.belt[k].push(...(o.b?.[k]||[]).map(([d,s])=>({d,its:unjar(s)})).filter(b=>b.its.length));const was={haul0:'rice',haul1:'farm',haul2:'hen',serve0:'serve',serve1:'clean'};for(const a of G.staff)a.carry.push(...unjar(o.s?.[a.role+a.i]??o.s?.[was[a.role+a.i]]));G.me.water=o.water||0;
+ if(o.g?.length===G.plants.length)G.plants.forEach((p,i)=>{const v=o.g[i];p.w=v<10;p.t=v<10?v:v-10});
+ if(G.opened){let used=G.sink.length;G.seats.forEach((s,i)=>{const n=o.t?.[i]||0;if(n){s.st=4;s.b=Array.from({length:n},()=>({k:'d',t:1}));used+=n}});for(const a of[G.me,...G.staff])used+=a.carry.filter(i=>i.k==='b'||i.k==='d').length;G.clean.length=Math.max(0,G.clean.length-used)}}
+const pack=()=>({v:7,goods:goods(),topped:G.topped,price:G.price,kinds:G.kinds,money:G.money+G.pile+G.till+G.cust.reduce((n,c)=>n+(c.out?0:c.due),0)+G.guests.reduce((n,c)=>n+(c.seat&&c.seat.st<3?0:c.due),0),opened:G.opened,taught2:G.taught2,earned:G.earned,sold:G.sold,time:G.time,has:G.has,crew:G.crew,paid:G.paid,best:G.best,st:G.st,watered:G.watered,taught:G.taught,seen:G.seen});function save(){if(atTitle)return;/* 타이틀 뒤의 장사는 구경거리라 저장하지 않습니다 */try{localStorage.setItem(MODES[mode].key,JSON.stringify(pack()))}catch{}}
+function load(d){if(![2,3,4,5,6,7].includes(d?.v))return false;G=Object.assign(blank(),d);
+ if(d.v<5){G.has={...G.has};if(G.has.lane2)G.has.lane1=1;else if(G.has.lane1){delete G.has.lane1;if(d.crew?.cook)G.money+=50000}} // 예전 기록도 손님 한 줄부터. 둘째 줄을 이미 샀을 수 있어 값은 돌려드립니다
+ G.best=Math.max(d.best||0,d.kinds||0);if(lv('cook'))G.taught=1;if(G.has.shop)for(const s of STAMPS)G.st[s.id]=1;if(d.mute&&!optSaved){opt.bgm=opt.sfx=0;keepOpt()}delete G.mute;
+ if(d.v===2){if(G.has.field||G.has.coop)G.has.kit=1;if(lv('cut')&&!lv('mill'))G.crew.mill=1}
+ if(G.has.rail0){delete G.has.rail0;G.money+=100000}delete G.paid.rail0; // 없어진 쌀 레일은 값을 돌려드립니다
+ if(d.v<6){G.has={...G.has};G.paid={...G.paid};const k=G.has.kit?70000:G.paid.kit||0;delete G.paid.kit;if(G.has.field)G.has.kit=1;else if(k)G.paid.field=(G.paid.field||0)+k} // 예전 저장: 따로 산 고명 부엌 값은 애호박 밭에 이미 낸 돈으로 칩니다
+ if(d.v<7){G.has={...G.has};G.crew={...G.crew};G.paid={...G.paid}; // 예전 저장: 스프링클러·닭·운반토끼·서빙토끼를 새 방식으로 옮기고, 없어진 칸에 내던 돈은 돌려드립니다
+  for(const[k,to]of Object.entries({spr1:['wr1','wr2','wr3'],spr2:['wz1','wz2','wz3','wc1','wc2','wc3'],hen2:['we1','we2'],hen3:['we3']})){if(G.has[k])for(const t of to)G.has[t]=1;delete G.has[k];G.money+=G.paid[k]||0;delete G.paid[k]}
+  for(const[id,ks]of[['haul',['rice','farm','hen']],['serve',['serve','clean','wash']]]){const l=ks.map(k=>G.crew[k]||0).filter(Boolean),r=l.length&&Math.round(l.reduce((a,b)=>a+b)/l.length);for(const k of ks){delete G.crew[k];G.money+=G.paid[k]||0;delete G.paid[k]}if(l.length)G.crew[id]=r>1?TEAM_N-1+r:l.length}}
+ for(const p of openPads())if(G.paid[p.id]>=p.cost){G.money+=G.paid[p.id]-p.cost+1000;G.paid[p.id]=p.cost-1000} // 값이 내린 칸에 더 낸 돈은 돌려드립니다
+ G.plants=plots();for(let i=0;i<TEAM_N;i++){if(i<lv('haul'))G.staff.push(actor([-11,-1,3,-5][i],[3.5,9.5,11,3][i],{role:'haul',i}));if(i<lv('serve'))G.staff.push(actor(10+i*.65,1.9,{role:'serve',i}))}if(G.opened)initHall();delete G.goods;ungoods(d.goods);cut=null;return true}
+/* 설정 창: 그림을 누르면 켜고 끄고, 막대를 끌면 크기를 바꿉니다 */
+const back={bgm:.6,sfx:.8,vib:1};function optUi(){for(const k in opt){const r=$('o_'+k),b=$('b_'+k);r.value=opt[k];r.style.setProperty('--v',opt[k]*100+'%');b.classList.toggle('off',!opt[k]);b.setAttribute('aria-pressed',!!opt[k])}}
+for(const k in opt){const put=(v,end)=>{opt[k]=v;if(v)back[k]=v;wake();volume();optUi();if(end){keepOpt();if(k==='sfx')sfx.put(14);if(k==='vib')buzz(60)}};$('o_'+k).oninput=e=>put(+e.target.value);$('o_'+k).onchange=e=>put(+e.target.value,1);$('b_'+k).onclick=()=>put(opt[k]?0:back[k],1)}
+if(!navigator.vibrate)$('b_vib').parentNode.classList.add('none'),$('b_vib').disabled=$('o_vib').disabled=true;
+$('gear').onclick=()=>{wake();optUi();slotUi();letGo();$('opt').hidden=false;$('optX').focus()};const shut=()=>{$('opt').hidden=true;$('gear').focus()};$('optX').onclick=shut;$('opt').onclick=e=>{if(e.target===$('opt'))shut()};addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('opt').hidden)shut();$('pass').hidden=true}});
+const restart=()=>{G=blank();shown=null;gain=0;stq.length=0;$('stampFx').hidden=true;save();rebuild();ui();intro()};
+$('reset').onclick=()=>{$('opt').hidden=true;show('처음부터 할까요?',`지금까지 번 돈과 토끼들이 모두 사라집니다.${slot()?'\n따로 저장해 둔 기록은 그대로 남습니다.':''}`,'처음부터',restart,true)};
+/* 저장 칸 하나: 자동 저장과 따로 두어서, 처음부터 다시 해도 불러올 수 있습니다 */
+const slot=()=>{try{return JSON.parse(localStorage.getItem(MODES[mode].slot))}catch{return null}},when=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+function slotUi(s){const o=slot();$('loadB').disabled=!o;$('loadB').parentNode.classList.toggle('none',!o);text($('slotT'),s||(o?`저장한 기록: ${when(o.at)}`:'진행은 자동으로 저장됩니다'))}
+$('saveB').onclick=()=>{const o=slot(),put=()=>{let s='저장했습니다';try{localStorage.setItem(MODES[mode].slot,JSON.stringify({...pack(),at:Date.now()}));sfx.open();buzz(30)}catch{s='저장하지 못했습니다'}slotUi(s);$('opt').hidden=false};
+ if(o&&o.earned>G.earned){$('opt').hidden=true;show('저장한 기록을 바꿀까요?',`${when(o.at)}에 저장한 기록이\n지금보다 더 많이 진행됐습니다.`,'바꾸기',put,true)}else put()};
+$('loadB').onclick=()=>{const o=slot();if(!o)return;$('opt').hidden=true;show('저장한 기록을 불러올까요?',`${when(o.at)}에 저장한 기록으로 돌아갑니다.\n지금 진행은 사라집니다.`,'불러오기',()=>{if(!load(o))return;shown=null;gain=0;stq.length=0;$('stampFx').hidden=true;G.seen=true;save();rebuild();ui()},true)};
+/* ───────── 타이틀 ───────── */
+/* 뒤에서 돌아가는 장사: 토끼 몇을 고용해 둔 포장마차를 자동 플레이가 봅니다. 진행 기록과는 상관없습니다 */
+function demo(){G=blank();for(const k of['kit','field','carrot','rail1','rail2','rail4','rail5','lane1','lane2','wr1','wz1','wc1','cap1','cap2','shoes'])G.has[k]=1;G.crew={mill:3,cut:3,cook:4,haul:6,chop:2,fry:2};
+ for(const s of ALL)G.st[s.id]=1;G.plants=plots();for(let i=0;i<TEAM_N;i++)G.staff.push(actor(-11+i*3,3.5+i,{role:'haul',i}));for(let i=0;i<1800;i++)demoStep(1/30)}
+function demoStep(dt){step(dt,'auto');G.money=0}
+const wipe=()=>{shown=null;gain=gainT=0;stq.length=0;fx=[];cut=null;pound=slice=cook=dice=sizzle=rinse=0;$('stampFx').hidden=$('gain').hidden=true;letGo()};
+function toTitle(){save();atTitle=quiet=true;titleMix=1;wipe();demo();rebuild();document.body.classList.add('atTitle');$('opt').hidden=$('pass').hidden=$('modal').hidden=true;$('title').hidden=false;
+ let d=null;try{d=JSON.parse(localStorage.getItem(MODES.open.key))}catch{}const page=d?.taught2?STAMPS2:STAMPS;
+ text($('tOpenS'),d?.seen?`${d.opened?'떡국집':'포장마차'} · 도장 ${page.filter(s=>d.st?.[s.id]).length}/${page.length} · ${short(d.money||0)} 원`:'혼자서 · 새로 시작');$('tOpen').disabled=false}
+function play(k,d){mode=k;atTitle=quiet=false;wipe();G=blank();try{load(d)||load(JSON.parse(localStorage.getItem(MODES[k].key)))}catch{G=blank()}
+ document.body.classList.remove('atTitle');$('title').hidden=true;rebuild();ui();if(!G.seen)intro()}
+$('tOpen').onclick=()=>{wake();play('open')};$('toTitle').onclick=toTitle;
 let last=0,ut=0,st=0,fn=0,ft=0;
 /* 느린 기기: 선명도 → 그림자 순서로 화질을 낮춥니다 */
-function ease(ms){fn++;ft+=ms;if(ft<1200)return;const avg=ft/fn;fn=ft=0;if(avg<34||low>=3||document.hidden)return;low++;if(low===2){R3.shadowMap.enabled=false;sun.castShadow=false}else R3.setPixelRatio(low===1?1:.8)}
+function ease(ms){if(performance.now()<5000)return;/* 처음 불러오는 동안 끊긴 것은 세지 않습니다 */fn++;ft+=ms;if(ft<1200)return;const avg=ft/fn;fn=ft=0;if(avg<34||low>=3||document.hidden)return;low++;if(low===2){R3.shadowMap.enabled=false;sun.castShadow=false}else R3.setPixelRatio(low===1?1:.8)}
 function frame(now){const real=now-last;let dt=Math.min(.25,real/1000||0);last=now;if(real<900)ease(real);
- if($('modal').hidden){let x=stick?stick.dx:0,z=stick?stick.dy:0;for(const k in keys){x+=DIR[k]?.[0]||0;z+=DIR[k]?.[1]||0}[x,z]=[x*Math.cos(YAW)+z*Math.sin(YAW),z*Math.cos(YAW)-x*Math.sin(YAW)];const n=Math.ceil(dt/.034);for(let i=0;i<n;i++)step(dt/n,x,z)}
- draw(dt,now/1000);if((ut+=dt)>.1){ut=0;ui()}if((st+=dt)>4){st=0;save()}requestAnimationFrame(frame)}
-function start(d){let ok=load(d);if(!ok)try{ok=load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+ if(atTitle){const n=Math.ceil(dt/.034);for(let i=0;i<n;i++)demoStep(dt/n);draw(dt,now/1000);requestAnimationFrame(frame);return}
+ if(cut)cutStep(dt);else if($('modal').hidden&&$('opt').hidden&&$('pass').hidden){if(G.has.shop&&!G.opened&&G.seen&&!stq.length)opening();let x=stick?stick.dx:0,z=stick?stick.dy:0;for(const k in keys){x+=DIR[k]?.[0]||0;z+=DIR[k]?.[1]||0}[x,z]=[x*Math.cos(YAW)+z*Math.sin(YAW),z*Math.cos(YAW)-x*Math.sin(YAW)];const n=cut?0:Math.ceil(dt/.034);for(let i=0;i<n;i++)step(dt/n,x,z)}
+ draw(dt,now/1000);cashUp(dt);if((ut+=dt)>.1){ut=0;ui()}if((st+=dt)>4){st=0;save()}requestAnimationFrame(frame)}
+function start(d){ // d는 하던 판을 그대로 이어받을 때만 옵니다. 없으면 타이틀부터
  if(!T){show('그림을 불러오지 못했습니다','인터넷 연결을 확인하고 새로고침해 주세요.','새로고침',()=>location.reload());return}
- const run=()=>{boot();ui();if(G.seen)$('modal').hidden=true;else intro();requestAnimationFrame(frame)};
- Promise.race([document.fonts?.load?.('40px Jua','떡국만억0123456789.'+[...PADS,...CREW].map(p=>p.name+(p.sub||'')).join('')+'고용하기단계로찧썰끓이팔기')??0,new Promise(r=>setTimeout(r,1500))]).then(run,run)}
-window.claude?.hot?.snapshot?.(pack);addEventListener('pagehide',save);
+ const run=()=>{boot();toTitle();if(d?.v)play(d.mode in MODES?d.mode:'open',d);requestAnimationFrame(frame)};
+ Promise.race([document.fonts?.load?.('40px Jua','떡국만억0123456789.'+[...PADS,...CREW].map(p=>p.name+(p.sub||'')).join('')+'고용하기단계로찧썰끓이팔기볶고명물뜨도장/설거지달토끼떡국집')??0,new Promise(r=>setTimeout(r,1500))]).then(run,run)}
+window.claude?.hot?.snapshot?.(()=>atTitle?null:{...pack(),mode});addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()}); // 휴대폰에서 다른 앱으로 넘어갈 때도 저장
 /* 개발용: 콘솔에서 rabbit.sim(분) 을 부르면 자동 플레이로 진행 속도를 봅니다 */
-window.rabbit={get G(){return G},step,sim(min=30){const keep=G;quiet=true;G=blank();const log=[],seen={};let ls='';for(let t=0;t<min*60;t+=1/30){step(1/30,'auto');for(const k in G.has)if(!seen[k]){seen[k]=1;log.push(`${(t/60).toFixed(1)}분 ${PADS.find(p=>p.id===k).name}`)}const s=CREW.map(c=>lv(c.id)).join('');if(s!==ls){ls=s;log.push(`${(t/60).toFixed(1)}분 알바[${s}]`)}if(G.has.shop)break}
- log.push(`끝 돈${G.money} 번돈${G.earned} 그릇${G.sold} 방아${G.mill.length} 떡${G.rack.length} 도마${G.cut.in.length}/${G.cut.out.length} 냄비${G.pot.s.length}/${G.pot.z.length}/${G.pot.j.length} 상${G.table.length} 카운터${G.counter.length} 손님${G.cust.length}`);G=keep;quiet=false;return log}};
+window.rabbit={get G(){return G},get audio(){return{ac,bus,opt}},restart,play,toTitle,step,sim(min=30,all=false){const keep=G,hush=quiet;quiet=true;G=blank();const log=[],seen={};let ls='',idle=0,idleN=0;for(let t=0;t<min*60;t+=1/30){step(1/30,'auto');const ra=G.staff.find(a=>a.role==='haul');if(ra){idleN++;if(!ra.job&&!ra.care)idle++}for(const k in G.has)if(!seen[k]&&k!=='kit'){seen[k]=1;log.push(`${(t/60).toFixed(1)}분 ${PADS.find(p=>p.id===k).name}`)}for(const k in G.st)if(!seen['*'+k]){seen['*'+k]=1;log.push(`${(t/60).toFixed(1)}분 ★${ALL.find(s=>s.id===k).name} 도장`)}const s=CREW.map(c=>lv(c.id)).join('');if(s!==ls){ls=s;log.push(`${(t/60).toFixed(1)}분 알바[${s}]`)}if(all&&G.opened&&(G.lg=(G.lg||0)+1/30)>=120){G.lg=0;const st=[0,0,0,0,0];for(const s of G.seats)st[s.st]++;log.push(`  ${(t/60).toFixed(0)}분 돈${short(G.money)} 분당번돈${short((G.earned-(G.le||0))/2)} 자리[${st}] 그릇 깨끗${G.clean.length} 설거지${G.sink.length} 상${G.table.length} 포장대${G.counter.length} 계산대${short(G.till)}`);G.le=G.earned}if(G.has.shop&&!all)break}
+ log.push(`끝 돈${G.money} 번돈${G.earned} 그릇${G.sold} 방아${G.mill.length} 떡${G.rack.length} 도마${G.cut.in.length}/${G.cut.out.length} 냄비${G.pot.s.length}/${TOPS.map(k=>G.pot[k].length).join('/')} 고명도마${G.chop.in.length}/${G.chop.out.length} 아궁이${G.fry.in.length}/${G.fry.out.length} 한그릇${G.price} 운반토끼노는비율${(100*idle/Math.max(1,idleN)).toFixed(0)}% 상${G.table.length} 카운터${G.counter.length} 손님${G.cust.length}`);G=keep;quiet=hush;return log}};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??null);
 }
 </script>
