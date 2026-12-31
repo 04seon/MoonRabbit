@@ -255,7 +255,7 @@ const PADS=[
  ...tiers('wk','김 선풍기','마르기',.13,12.89,['gim'],[800000,1500000,3000000]),
  ...tiers('we','닭 추가','알 낳기',6,12.89,['coop'],[1500000,2500000,4000000]),
  {id:'we4',name:'닭 추가',sub:'두 마리 더',cost:8000000,x:6,z:12.89,req:['shop','we3']},
- {id:'pot2',name:'솥 하나 더',sub:'두 솥에 끓이기',cost:2000000,x:7.85,z:.8,req:['rail3','rail5']},
+ {id:'pot2',name:'솥 하나 더',sub:'두 솥에 끓이기',cost:2000000,x:8.3,z:5.65,req:['rail3','rail5']},
  {id:'fry2',name:'아궁이 하나 더',sub:'두 판에 볶기',cost:3000000,x:.21,z:4.05,req:['rail5']},
  {id:'gim2',name:'건조대 추가',sub:'김 더 널기',cost:5000000,x:0,z:19.8,req:['coop']},
  {id:'cap3',name:'하늘 지게',sub:'60개까지 들기',cost:2000000,x:-7.05,z:-4.28,req:['cap2','gim']},
@@ -634,20 +634,103 @@ function step(dt,mx,mz){
   if((G.tE+=dt)>=EGG_T/hens()){G.tE=0;if(G.eggs.length<72)G.eggs.push(make('e',rnd(5,8),.5,rnd(17,19)))}}
  for(let l=0;l<lanes();l++){
   const q=G.cust.filter(c=>c.l===l&&!c.out);
-  const arrival=(offset=0)=>({l,x:laneX(l)+side(l)*(5.8+offset*.95),z:-13.5,want:1+(Math.random()*(G.has.field?4:3)|0),got:0,due:0,dir:0,walk:0,kind:Math.random()*4|0,wait:.25,id:Math.random()});
+  const arrival=(offset=0)=>({l,x:laneX(l)+side(l)*(5.8+offset*.95),z:-12.85,want:1+(Math.random()*(G.has.field?4:3)|0),got:0,due:0,dir:0,walk:0,kind:Math.random()*4|0,wait:.25,id:Math.random()});
   // 해금하자마자 새로운 한 줄 전체가 함께 입장하고, 이후에는 빈자리를 지속 충원합니다.
   if(!G.laneReady[l]){G.laneReady[l]=true;for(let i=q.length;i<4;i++){const c=arrival(i);G.cust.push(c);q.push(c)}G.tS[l]=GUEST_T}
   else if(q.length<4&&(G.tS[l]-=dt)<=0){G.tS[l]=GUEST_T*rnd(.85,1.15);const c=arrival();G.cust.push(c);q.push(c)}
   q.forEach((c,i)=>{const tx=laneX(l),tz=-8.05-i*1.45,ok=go(c,Math.abs(c.x-tx)>.15&&c.z>-11.4?c.x:tx,Math.abs(c.x-tx)>.15?Math.min(c.z,-11.6):tz,dt)&&Math.abs(c.z-tz)<.1;
    if(i===0&&ok){c.dir=0;if((c.wait-=dt)<=0&&G.counter.length){c.wait=SELL_T;const b=G.counter.pop();c.got++;c.last=b;const w=worth(b);c.due+=w[0];[G.price,G.kinds]=w;if(!G.best&&w[1]>0&&G.has.field&&!G.opened)G.topGuideUntil=G.time+5;G.best=Math.max(G.best,w[1]);
     if(c.got>=c.want){c.out=1;G.sold+=c.got;G.pile+=c.due;G.earned+=c.due;if(!quiet)sfx.pay()}}}})}
- for(const c of G.cust)if(c.out===1){c.sx=c.x+side(c.l)*.75;c.out=2;c.yum=Math.random()<YUM_P?YUM_T:0;c.joy=JOY_T}
-  else if(c.out===2){if(go(c,c.sx,-8.05,dt)&&(c.joy-=dt)<=0)c.out=3}else if(c.out===3){c.eat=c.yum>0&&c.z<-14.2;if(c.eat)c.yum-=dt;else if(go(c,c.sx,-14.5,dt)){if(Math.random()<EXIT_P){c.out=5;c.exitWait=EXIT_T}else c.out=4}} // 한 입 먹기와 퇴장 직전 표정은 독립 추첨
-  else if(c.out===5&&(c.exitWait-=dt)<=0)c.out=4;
+ for(const c of G.cust)if(c.out===1){
+  // 첫 줄 앞을 따라 양옆 통로로 빠져나갑니다. 리액션은 줄이나 통로가 아니라 뒤쪽 전용 자리에서만 합니다.
+  c.yum=Math.random()<YUM_P?YUM_T:0;c.exitHappy=Math.random()<EXIT_P;c.joy=JOY_T;
+  c.exitSide=c.yum||c.exitHappy?exitSideFor(c):side(c.l);const x=c.exitSide*((lanes()-1)*.75+1.7);
+  c.exitPath=[[c.x,-7.35],[x,-7.35],[x,-12.25]];c.out=2;
+ }else if(c.out===2){
+  c.joy=Math.max(0,c.joy-dt);
+  if(!c.exitPath.length){
+   if(!c.exitSpot){
+    if(!c.yum&&!c.exitHappy){if(c.exitSkip)c.out=4;else{c.exitSkip=true;c.exitPath.push([c.x,EXIT_Z])}continue}
+    if((c.exitTryAt||0)>G.time)continue;
+    const p=exitSpot(c);
+    // 화면 안쪽 자리가 차 있으면 잠시 대기합니다. 재탐색 간격으로 모바일 연산량을 줄입니다.
+    if(!p||!p.visible&&p.canSee&&G.time-(c.exitHoldSince??=G.time)<EXIT_HOLD){
+     c.exitTryAt=G.time+.16;waitForExit(c);continue;
+    }
+    sendToExit(c,p);
+   }else if(c.joy<=0){
+    // 이동 중 플레이어가 이동해 화면이 달라졌을 경우, 한 번만 화면 안의 빈 자리로 옮깁니다.
+    if(!c.exitRetried&&!exitView(c.exitSpot).visible){
+     c.exitRetried=true;const p=exitSpot(c);
+     if(p?.visible&&dist(c,p)>.15){sendToExit(c,p);continue}
+    }
+    c.out=3;c.eat=c.yum>0;c.dir=YAW;
+   }
+  }
+  const p=c.exitPath[0];if(p&&go(c,p[0],p[1],dt))c.exitPath.shift();
+ }else if(c.out===3){
+  c.eat=c.yum>0;
+  if(c.eat)c.yum=Math.max(0,c.yum-dt);
+  else if(c.exitHappy){c.out=5;c.exitWait=EXIT_T}else c.out=4;
+ }else if(c.out===5&&(c.exitWait-=dt)<=0)c.out=4; // 한 입 먹기 22%, 퇴장 직전 70% 독립 추첨
  G.cust=G.cust.filter(c=>c.out!==4);
  if(G.pile>0&&near(m,AT.pile)){const d=Math.min(G.pile,Math.max(1000,Math.ceil(G.pile*dt*5/1000)*1000));G.pile-=d;G.money+=d;if(!quiet){gain+=d;gainT=.9;billFx(6.1,-6.1,G.pile)}}
  if(G.opened)hallStep(dt);
  stepPads(dt);stamping()}
+/* 퇴장 리액션: 줄과 떨어진 벽 앞/양쪽 자리 중 카메라 안에 드는 곳을 우선 예약합니다.
+   플레이어를 따라가는 모바일 카메라와 같은 투영식을 사용해 얼굴이 화면 끝이나 상단 UI에 가려질 자리도 피합니다.
+   이미 예약한 리액션 자리와의 간격은 그대로 유지하며, 판매 줄/손님 수/리액션 확률은 바꾸지 않습니다. */
+const EXIT_Z=-14.7,EXIT_SPACE=2.45,EXIT_HOLD=5;
+function exitView(p){
+ const m=G.me,aspect=cam?.aspect||((typeof innerWidth==='number'&&typeof innerHeight==='number')?innerWidth/innerHeight:465/840),tan=Math.tan(18*Math.PI/180),
+  d=Math.max(23,13/tan/2/Math.min(1,aspect))+(m.top||0)*1.15,up=(m.top||0)*.42,
+  h=d*.76-.4,r=d*.67,eye=Math.hypot(h,r),cs=r/eye,sn=h/eye,
+  dx=p.x-m.x*.97,dz=p.z-(m.z-.9),dy=1.55-.4-up,
+  along=dx*Math.sin(YAW)+dz*Math.cos(YAW),depth=eye-along*cs-dy*sn,
+  nx=(dx*Math.cos(YAW)-dz*Math.sin(YAW))/Math.max(.001,depth*tan*aspect),
+  ny=(dy*cs-along*sn)/Math.max(.001,depth*tan);
+ // 화면 가장자리 여유(표정 효과 포함). 상단 정보창 아래에 오는 자리는 추가로 우대합니다.
+ const visible=depth>0&&Math.abs(nx)<.97&&ny<.95&&ny>-.95,
+  inView=visible&&Math.abs(nx)<.83&&ny<.77&&ny>-.84;
+ return{visible,inView,nx,ny,penalty:Math.abs(nx)*1.8+Math.max(0,ny-.57)*18+Math.max(0,-ny-.65)*12};
+}
+function exitSideFor(c){
+ const preferred=side(c.l),edge=(lanes()-1)*.75;
+ // 뒤쪽과 옆쪽 중 화면 안에 들어오는 통로를 우선해, 반대편으로 길게 가는 고객 수를 줄입니다.
+ const score=sgn=>[exitView({x:sgn*(edge+3.8),z:EXIT_Z}),exitView({x:sgn*(edge+4.2),z:-10.3})].filter(v=>v.visible).length;
+ return score(preferred)>0||!score(-preferred)?preferred:-preferred;
+}
+function exitSpot(c){
+ const edge=(lanes()-1)*.75,used=G.cust.filter(o=>o!==c&&o.out!==4&&o.exitSpot).map(o=>o.exitSpot),spots=[],all=[];
+ const add=(x,z,row,center=false)=>{
+  if(G.opened&&x>11)return; // 가게 쪽 손님 통로와 분리
+  const p={x,z},v=exitView(p);all.push(v);
+  if(used.some(o=>dist(o,p)<EXIT_SPACE-.01))return;
+  // 화면 안쪽을 최우선으로 하고, 그 안에서는 가까운 자리와 벽 앞을 선호합니다.
+  const score=(v.inView?0:v.visible?25:100)+v.penalty+dist(c,p)*.85+(row?1.2:0)+(Math.sign(x)!==c.exitSide&&!center?1.5:0);
+  spots.push({...p,inView:v.inView,visible:v.visible,score});
+ };
+ // 반 칸 단위 후보를 만들고 실제 예약 거리로 걸러, 화면 폭에 맞는 가까운 자리를 더 촘촘하게 찾습니다.
+ const gap=EXIT_SPACE/2;
+ for(let x=-edge;x<=edge+.01;x+=gap)if(edge+1.7-Math.abs(x)>=1.8)add(x,EXIT_Z,0,true);
+ if(edge>0)add(0,EXIT_Z,0,true);
+ for(const sgn of[c.exitSide,-c.exitSide])for(let row=0;row<2;row++)for(let i=0;i<9;i++)
+  add(sgn*(edge+(row?3.65:3.55)+i*gap),row?-10.3:EXIT_Z,row);
+ spots.sort((a,b)=>a.score-b.score);const p=spots[0];if(!p)return null;p.canSee=all.some(v=>v.visible);return p;
+}
+function waitForExit(c){
+ if(c.exitQueuePos)return;
+ // 리액션을 기다리는 손님도 같은 지점에 쌓이지 않도록 길 옆 대기 자리를 분리합니다.
+ const edge=(lanes()-1)*.75,sgn=c.exitSide,used=G.cust.filter(o=>o!==c&&o.exitQueuePos).map(o=>o.exitQueuePos);
+ for(let i=0;i<18;i++){const x=sgn*(edge+1.7+i*1.05);if(used.every(o=>Math.abs(o.x-x)>.98)){
+  c.exitQueuePos={x,z:-12.25};if(Math.abs(c.x-x)>.15)c.exitPath.push([x,-12.25]);return;
+ }}
+}
+function sendToExit(c,p){
+ c.exitSpot=p;delete c.exitQueuePos;delete c.exitHoldSince;c.exitTryAt=0;
+ // 예약된 리액션 자리를 가로지르지 않도록 중간 도로를 경유합니다.
+ c.exitPath.push([c.x,-12.25],[p.x,-12.25],[p.x,p.z]);
+}
 function go(c,x,z,dt){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.06)return true;const s=Math.min(d,3.4*dt);c.x+=dx/d*s;c.z+=dz/d*s;c.walk+=s*2.8;let a=Math.atan2(dx,dz)-c.dir;a=Math.atan2(Math.sin(a),Math.cos(a));c.dir+=a*Math.min(1,dt*10);return false}
 /* 자동 플레이는 곧장 걷기만 해서, 만두 상·찜기와 항아리에 끼지 않게 돌아갈 곳을 알려 줍니다 */
 const botWay=(m,to)=>{if(!G.opened||areaOf(m)!==1)return to;if(m.z<8!==to.z<8)to={x:14.25,z:Math.abs(m.x-14.25)<.25?to.z:m.z<8?7.6:m.z};if(G.has.mandu&&m.z<4.6!==to.z<4.6&&Math.min(m.x,to.x)<14.9)return{x:15.25,z:Math.abs(m.x-15.25)<.25?to.z:m.z<4.6?2.2:6.9};return to};function bot(dt){ // 시험용 자동 플레이
@@ -1041,9 +1124,7 @@ function topGuide(pads=openPads()){
  if(G.best>0||G.opened)return null;
  if(!G.has.field){
   const p=pads.find(p=>p.id==='field'&&!p.lock);if(!p)return null;
-  const left=Math.max(0,p.cost-(G.paid.field||0));
-  if(G.money>=left)return[p,'애호박 밭 구매 칸에 서 보세요. 고명 부엌도 함께 열려요!',true];
-  const e=earnStep(left-G.money);return[e[0],`애호박 밭을 사려면 ${won(left-G.money,1)} 더 필요해요.\n${e[1]}`,true,e[3]];
+  return buyGuide(p,'애호박 밭 구매 칸에 서 보세요. 고명 부엌도 함께 열려요!');
  }
  const m=G.me,has=k=>count(m.carry,k)>0,bowl=a=>a.some(o=>o.k==='b'&&o.on?.z);
  const at=(k,msg)=>[AT[k],msg,true];
@@ -1087,7 +1168,7 @@ function recommendedPad(pads){
  // 필수 진행 목표를 마친 뒤 남은 선택 강화: 표시 가격과 고정 목록 순서만 사용합니다.
  return available.sort((a,b)=>a.cost-b.cost)[0];
 }
-const hireGuideStarted=()=>!!(G.sold||G.earned||lv('mill')||G.paid.mill||G.has.cap1||G.paid.cap1);
+const firstSaleGuideStarted=()=>!!(G.sold||G.earned||lv('mill')||G.paid.mill||G.has.cap1||G.paid.cap1);
 /* 돈이 모자랄 때 안내할 곳: 쌓인 돈 → 모자란 재료 → 토끼들이 일하는 중이면 기다리기. 목표(무엇을 살지)는 글에 그대로 둡니다.
    돌려주는 값의 네 번째가 1이면 기다리는 안내라서 화살표를 띄우지 않습니다 */
 let earnTill=false,errand=false,pileAt=-9,lackK='';const cashOn={pile:false,till:false};
@@ -1113,11 +1194,28 @@ function earnStep(need=0){
  const m=G.me,k=lack(),at=k&&LACK[k][0](),held=m.carry.find(i=>DST[i.k]);errand=!!(held||k);
  if(held&&!(k&&m.carry.length<capOf(m)&&near(m,at)))return held.k==='b'?[AT.counter,'떡국을 판매대에 내려놓으세요']:[AT[DST[held.k]],'들고 있는 재료를 작업대에 내려놓으세요'];
  if(k)return[at,LACK[k][1]];
- return[AT.pile,'토끼들이 떡국을 만들고 있어요!',true,1]}function buyGuide(p){
+ return[AT.pile,'토끼들이 떡국을 만들고 있어요!',true,1]}function buyGuide(p,readyMessage){
  const left=Math.max(0,p.cost-(G.paid[p.id]||0)),need=Math.max(0,left-G.money),label=p.crew?p.name+(p.to>1?` Lv.${p.to}`:' 고용'):(p.name+(p.id.startsWith('rail')?' · '+p.sub:''));
- if(!need&&p.deal)return[G.me,p.name+(/[13]$/.test(p.name)?'을':'를')+(p.to>1?' 키워 봐요!':' 고용해 봐요!'),true,1,p]; // 갈 곳이 없으니 화살표 대신 토끼 관리 버튼과 그 토끼 줄에 노란 테두리를 두릅니다
- if(!need)return[p,label+' 칸에 서 보세요!',true];
- const e=earnStep(need);return[e[0],label+'까지 '+won(need,1)+' 더 필요해요.\n'+e[1],true,e[3]];
+ const hint={key:guideKey(p),ready:!need};
+ if(!need&&p.deal)return[G.me,p.name+(/[13]$/.test(p.name)?'을':'를')+(p.to>1?' 키워 봐요!':' 고용해 봐요!'),true,1,p,hint]; // 갈 곳이 없으니 화살표 대신 토끼 관리 버튼과 그 토끼 줄에 노란 테두리를 두릅니다
+ if(!need)return[p,readyMessage||label+' 칸에 서 보세요!',true,0,null,hint];
+ const e=earnStep(need);return[e[0],label+'까지 '+won(need,1)+' 더 필요해요.\n'+e[1],true,e[3],null,hint];
+}
+/* 구매 안내 글상자는 레일 스탬프 안내처럼 처음 5초, 구매 가능해지면 다시 5초.
+   상위 알림에 가려진 시간은 제외하고, 모자란 돈의 액수가 바뀌어도 다시 띄우지 않습니다. */
+const BUY_HINT_T=5;let buyHint=null;
+function timedBuyHint(t,blocked=false){
+ const meta=t?.[5],now=G.time;
+ if(buyHint?.game!==G)buyHint=null;
+ if(!meta){if(buyHint){buyHint.last=now;buyHint.shown=false}return true}
+ if(!buyHint||buyHint.key!==meta.key)buyHint={game:G,key:meta.key,ready:meta.ready,left:BUY_HINT_T,last:now,shown:false};
+ else{
+  if(buyHint.shown)buyHint.left=Math.max(0,buyHint.left-Math.max(0,now-buyHint.last));
+  if(meta.ready&&!buyHint.ready)buyHint.left=BUY_HINT_T;
+  buyHint.ready=meta.ready;buyHint.last=now;
+ }
+ buyHint.shown=!blocked&&buyHint.left>0;
+ return buyHint.shown;
 }
 /* 화살표는 배우는 동안(첫 고명 떡국 판매 전, 첫 홀 손님, 첫 식혜·만두·귀빈)에만 계속 띄웁니다. 그 뒤에는 ARROW_WAIT초 동안 아무것도 안 하고 서 있을 때 뜨고, 도착하거나 일을 시작하거나 ARROW_STAY초 걸으면 사라집니다 */
 const ARROW_WAIT=10,ARROW_STAY=8;let lesson=false,stillT=0,nudge=0,arrowAt=0,lastDid='';
@@ -1132,8 +1230,8 @@ const OUT_RAIL={mill:'rail1',cut:'rail2',cook:'rail3',chop:'rail4',fry:'rail5'},
 function target(){
  lesson=G.opened?!G.taught2||G.vip?.st===1&&!G.vips||!!G.has.sik&&!G.siks||!!G.has.mandu&&!G.mandus:!G.best;
  const m=G.me,has=k=>m.carry.some(i=>i.k===k),all=openPads(),p=recommendedPad([...all,...deals()]);
- // 처음 세 작업토끼 고용을 구매 가격과 무관하게 최우선으로 안내합니다.
- const coreId=!G.opened&&['mill','cut','cook'].find(id=>!lv(id)),core=coreId&&all.find(p=>p.id===coreId&&!p.lock);
+ // 새 판: 먼저 지게를 사고, 떡메 → 칼 → 국자토끼를 고용합니다. 이미 떡메를 고용한 저장은 되돌리지 않습니다.
+ const coreId=!G.opened&&(!G.has.cap1&&!lv('mill')?'cap1':['mill','cut','cook'].find(id=>!lv(id))),core=coreId&&all.find(p=>p.id===coreId&&!p.lock);
  {const l=all.find(p=>p.lock&&Math.hypot(p.x-m.x,p.z-m.z)<.95);if(l&&!(m.sp>1.2))return[m,`도장이 더 필요합니다: ${undone(l.id)[0].goal}`]}
  if(G.opened){const s=st=>G.seats.filter(s=>s.st===st).sort((a,b)=>dist(a.t,m)-dist(b.t,m))[0];
   if(G.vip?.st===1&&!G.vips)return[VT,`${VIPS[G.vip.w].is} 귀빈실에 오셨습니다. 서빙토끼가 음식을 나르고, 직접 거들어도 됩니다`];
@@ -1147,9 +1245,9 @@ function target(){
  if(G.opened&&!lv('serve')&&G.guests.some(c=>c.line===2&&!c.path.length)){lesson=true;return[AT.till,'']} // 서빙토끼를 고용하기 전에는 계산할 손님을 화살표로 알려 줍니다
  const guide=core?null:topGuide(all);if(guide&&!G.has.field)return guide;
   /* 가득 찬 작업대: 레일이나 서빙토끼가 대신 나르거나 지금 살 수 있는 칸이 있으면 구매 안내를 그대로 둡니다 */
-  const goal=core||p,canBuy=!guide&&goal&&(!core||hireGuideStarted())&&goal.cost-(G.paid[goal.id]||0)<=G.money;
+  const goal=core||p,canBuy=!guide&&goal&&(!core||firstSaleGuideStarted())&&goal.cost-(G.paid[goal.id]||0)<=G.money;
   if(!canBuy)for(const id in POST)if(near(m,AT[POST[id]])&&jammed(id)&&!carriedOut(id))return[m,'완성품이 가득 찼습니다. 먼저 옮겨 주세요',!!guide];
- if(core&&hireGuideStarted())return buyGuide(core);
+ if(core&&firstSaleGuideStarted())return buyGuide(core);
  if(guide)return guide;
  /* 첫 후식과 첫 만두는 한 번만 길을 알려 줍니다 */
  if(G.has.sik&&!G.siks){if(has('y'))return[G.seats.find(s=>s.st===5)?.t||{x:DOOR,z:-1},'다 먹은 손님에게 식혜를 가져다주세요'];
@@ -1319,7 +1417,7 @@ function infoUi(){
  const c=$('carryInfo'),kinds=[...new Set(m.carry.map(i=>i.k))];c.hidden=!kinds.length;if(kinds.length)text(c,`지게 ${m.carry.length}/${capOf(m)} · `+kinds.map(k=>`${GOODS_NAME[k]||k}×${count(m.carry,k)}`).join(' · '));
 }
 const STAMP_INTROS=[
- {id:'hire',ready:()=>hireGuideStarted(),msg:'고용 스탬프에 도전해 봐요!\n떡메·칼·국자토끼를 고용하면 떡국 만들기를 도와줘요.'},
+ {id:'hire',ready:()=>lv('mill')>0,msg:'고용 스탬프에 도전해 봐요!\n떡메·칼·국자토끼를 고용하면 떡국 만들기를 도와줘요.'},
  {id:'rail',ready:()=>lv('cook')>0,msg:'레일이 열렸어요! 🎉\n레일을 설치해 재료와 떡국을 자동으로 옮기고 작업을 더 효율적으로 해 봐요!'},
  {id:'top',ready:()=>lv('cook')>0,msg:'고명 스탬프에 도전해 봐요!\n떡국에 고명을 올려 더 비싸게 팔고, 네 가지 고명을 모두 올려 보세요.'},
  {id:'boom',ready:()=>G.best>0,msg:'번성 스탬프에 도전해 봐요!\n손님 줄을 다섯 줄까지 늘려 더 많은 손님을 맞이해 봐요.'},
@@ -1342,7 +1440,7 @@ function stampIntro(){
  G.notified['stampIntro:'+next.id]=1;G.stampIntroUntil=G.time+5;G.stampIntroMessage=next.msg;
  return next.msg;
 }
-function ui(){const notice=stampIntro(),finish=topGuideFinished();const news=unlockUi(!!notice||finish);infoUi();const t=G.seen&&!cut?target():null;pick=t?.[4]||null;teamDot();text($('name'),G.has.shop2?'달토끼 본점':G.opened?'달토끼 떡국집':'달토끼 포장마차');stampUi();const tip=!!(t&&t[1]);$('hint').hidden=news||!notice&&!finish&&(!tip||(gainT>0&&!t?.[2]));if(finish)text($('hint'),TOP_GUIDE_END);else if(notice)text($('hint'),notice);else if(t)text($('hint'),t[1]);$('menu').hidden=!G.price;if(G.price)text($('menu'),G.opened?`포장 ${won(G.price)} · 자리 ${won(G.price*HALL_X)}`:`한 그릇 ${won(G.price)}${G.kinds?` · 고명 ${G.kinds}가지`:''}`)}
+function ui(){const notice=stampIntro(),finish=topGuideFinished();const news=unlockUi(!!notice||finish);infoUi();const t=G.seen&&!cut?target():null;pick=t?.[4]||null;teamDot();text($('name'),G.has.shop2?'달토끼 본점':G.opened?'달토끼 떡국집':'달토끼 포장마차');stampUi();const timed=timedBuyHint(t,news||!!notice||finish),tip=!!(t&&t[1])&&timed;$('hint').hidden=news||!notice&&!finish&&(!tip||(gainT>0&&!t?.[2]));if(finish)text($('hint'),TOP_GUIDE_END);else if(notice)text($('hint'),notice);else if(t)text($('hint'),t[1]);$('menu').hidden=!G.price;if(G.price)text($('menu'),G.opened?`포장 ${won(G.price)} · 자리 ${won(G.price*HALL_X)}`:`한 그릇 ${won(G.price)}${G.kinds?` · 고명 ${G.kinds}가지`:''}`)}
 /* 도장: 위쪽에는 작은 칸 다섯 개, 누르면 여권이 펼쳐집니다. 칸 둘레의 노란 띠가 얼마나 찼는지 보여 줍니다 */
 const el2=(tag,cls,s='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=s;return e};
 let pg=0;const nowPg=()=>G.taught2?1:0;
