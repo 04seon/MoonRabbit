@@ -313,12 +313,16 @@ const CREW=[
 
 
 /* 운반토끼와 서빙토끼는 한 마리씩 키웁니다. G.crew.haul은 마리마다의 단계 목록([2,1]이면 첫째 2단계, 둘째 1단계)이고, 나머지는 단계 숫자 하나입니다.
-   lv는 운반·서빙토끼면 마릿수, 나머지는 단계. 8종 토끼의 첫 고용은 구매 칸에서, 추가 고용과 레벨업은 토끼 관리 창에서 합니다 */
+   lv는 운반·서빙토끼면 마릿수, 나머지는 단계. 8종 토끼의 첫 고용은 구매 칸에서, 운반토끼는 추가 고용도 같은 칸에서 할 수 있습니다. 개별 레벨업은 토끼 관리 창에서 합니다 */
 const HAULERS=['haul','serve'],FLOOR_HIRE=CREW.map(c=>c.id),rankOf=a=>G.crew[a.role]?.[a.i]||1,teamMax=id=>TEAM_N+(id==='haul'?(G.has.mandu?1:0)+(G.has.chili?1:0):0); // 지금 고용할 수 있는 마릿수
 const lv=id=>{const v=G.crew[id];return Array.isArray(v)?v.length:v||0}, meets=r=>r==='hall'?!!G.taught2:r[0]==='#'?lv(r.slice(1).split('@')[0])>=(+r.split('@')[1]||1):G.has[r]; // '#mill@5'는 떡메토끼 5단계
 // 두 솥/아궁이는 같은 레벨의 토끼 2마리를 한꺼번에 강화합니다.
 const doubleCrew=id=>id==='cook'&&G.has.pot2||id==='fry'&&G.has.fry2;
 const crewCost=c=>{const n=c.costs[lv(c.id)];if(!doubleCrew(c.id))return n;const v=n*1.7,u=v<1e6?5e4:1e5;return Math.round(v/u)*u}; // 두 마리 값은 1.7배. 100만 원 아래는 5만 원, 위는 10만 원 단위로 맞춥니다
+const floorCanHire=c=>c.req.every(meets)&&(c.id==='haul'?lv(c.id)<teamMax(c.id):FLOOR_HIRE.includes(c.id)&&!lv(c.id));
+/* 운반토끼 추가 고용은 바닥과 관리 창이 같은 납부액을 공유합니다. 레벨업 금액과는 별개입니다. */
+const hireBill=p=>!p.deal||p.id==='haul'&&p.to===1;
+const leftCost=p=>Math.max(0,p.cost-(hireBill(p)?G.paid[p.id]||0:0));
 const playerPad=id=>/^(cap[123]|shoes)$/.test(id);
 const padColor=p=>playerPad(p.id)?'#aa579d':p.crew?'#4c91ad':'#6c9e56';
 /* 토끼 관리 창에서 지금 할 수 있는 고용과 레벨업. to는 사고 나면 될 단계, i는 몇 번째 운반·서빙토끼인지 */
@@ -623,17 +627,21 @@ function brain(a,dt,sp){
 const DEPOSIT={shop:'보증금',shop2:'개업 비용'}; // 도장을 모아야 돈을 낼 수 있는 칸
 function openPads(){
  const o=PADS.filter(p=>!G.has[p.id]&&p.req.every(meets)).map(p=>({...p}));
- for(const c of CREW)if(FLOOR_HIRE.includes(c.id)&&!lv(c.id)&&c.req.every(meets))o.push({...c,cost:crewCost(c),crew:1,to:1,...(HAULERS.includes(c.id)?{i:0}:{}),sub:doubleCrew(c.id)?'2마리 고용':'고용하기'}); for(const p of o)if(DEPOSIT[p.id]){const n=undone(p.id).length,total=pageOf(p.id).length-1;p.lock=n>0;p.sub=`도장 ${total-n}/${total}`}
+ for(const c of CREW)if(floorCanHire(c))o.push({...c,cost:crewCost(c),crew:1,to:1,...(HAULERS.includes(c.id)?{i:lv(c.id)}:{}),sub:c.id==='haul'&&lv(c.id)?(lv(c.id)+1)+'번째 고용':doubleCrew(c.id)?'2마리 고용':'고용하기'}); for(const p of o)if(DEPOSIT[p.id]){const n=undone(p.id).length,total=pageOf(p.id).length-1;p.lock=n>0;p.sub=`도장 ${total-n}/${total}`}
  return o}
 function stepPads(dt){
- const m=G.me;if(m.sp>1.2)return;for(const p of openPads()){if(Math.hypot(p.x-m.x,p.z-m.z)>.95)continue;if(p.lock)return;
-  const left=p.cost-(G.paid[p.id]||0),d=Math.min(left,G.money,Math.max(500,Math.ceil(p.cost/1.4*dt/500)*500));
+ const m=G.me,haul=CREW.find(c=>c.id==='haul');
+ if(G.haulPadWait&&dist(m,haul)>.95)G.haulPadWait=false;
+ if(m.sp>1.2)return;for(const p of openPads()){if(Math.hypot(p.x-m.x,p.z-m.z)>.95)continue;if(p.lock||p.id==='haul'&&G.haulPadWait)return;
+  const left=leftCost(p),d=Math.min(left,G.money,Math.max(500,Math.ceil(p.cost/1.4*dt/500)*500));
   if(d>0){G.money-=d;G.paid[p.id]=(G.paid[p.id]||0)+d;if(!quiet)payFx(p)}
   if((G.paid[p.id]||0)>=p.cost){delete G.paid[p.id];bought(p)}
   return}}
-const buy=p=>{if(!p||G.money<p.cost)return false;G.money-=p.cost;bought(p);return true}; // 토끼 관리 창에서는 값을 한 번에 냅니다
+const buy=p=>{if(!p)return false;
+ if(p.id==='haul'&&p.to===1&&(p.i!==lv('haul')||!floorCanHire(CREW.find(c=>c.id==='haul'))))return false;
+ const cost=leftCost(p);if(G.money<cost)return false;G.money-=cost;if(hireBill(p))delete G.paid[p.id];bought(p);return true}; // 관리 창에서는 남은 값을 한 번에 냅니다
 function bought(p){
- if(p.crew){if(HAULERS.includes(p.id)){(G.crew[p.id]??=[])[p.i]=p.to;if(p.to===1)G.staff.push(actor(p.x,p.z,{role:p.id,i:p.i}));const a=G.staff.find(a=>a.role===p.id&&a.i===p.i);if(a){a.pop=1;p={...p,x:a.x,z:a.z}}}else{G.crew[p.id]=lv(p.id)+1;CK[p.id].pop=1}}
+ if(p.crew){if(HAULERS.includes(p.id)){(G.crew[p.id]??=[])[p.i]=p.to;if(p.to===1){G.staff.push(actor(p.x,p.z,{role:p.id,i:p.i}));if(p.id==='haul')G.haulPadWait=dist(G.me,p)<=.95;}const a=G.staff.find(a=>a.role===p.id&&a.i===p.i);if(a){a.pop=1;p={...p,x:a.x,z:a.z}}}else{G.crew[p.id]=lv(p.id)+1;CK[p.id].pop=1}}
  else{G.has[p.id]=1;if(p.id==='field'){G.has.kit=1;if(!quiet)puff(-3,7.3,0xffd968)}/* 애호박 밭을 사면 고명 부엌도 같이 생깁니다 */if(PLOTS[p.id])G.plants.push(...PLOTS[p.id]());if(/^hall[234]$/.test(p.id)){G.seats.push(...tables().slice(-2).flatMap(seatsOf))}if(p.id==='shop'&&quiet){G.opened=1;initHall()}} if(!quiet){puff(p.x,p.z,0xffd968);sfx.open();buzz([25,40,45]);jolt=1;rebuild();save()}}
 
 const CK={cut:{},cook:{},mill:{},chop:{},fry:{},wrap:{}};
@@ -854,9 +862,9 @@ function sendToExit(c,p){
 function go(c,x,z,dt){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<.06)return true;const s=Math.min(d,3.4*dt);c.x+=dx/d*s;c.z+=dz/d*s;c.walk+=s*2.8;let a=Math.atan2(dx,dz)-c.dir;a=Math.atan2(Math.sin(a),Math.cos(a));c.dir+=a*Math.min(1,dt*10);return false}
 /* 자동 플레이는 곧장 걷기만 해서, 만두 상·찜기와 항아리에 끼지 않게 돌아갈 곳을 알려 줍니다 */
 const botWay=(m,to)=>{if(!G.opened||areaOf(m)!==1)return to;if(m.z<8!==to.z<8)to={x:14.25,z:Math.abs(m.x-14.25)<.25?to.z:m.z<8?7.6:m.z};if(G.has.mandu&&m.z<4.6!==to.z<4.6&&Math.min(m.x,to.x)<14.9)return{x:15.25,z:Math.abs(m.x-15.25)<.25?to.z:m.z<4.6?2.2:6.9};return to};function bot(dt){ // 시험용 자동 플레이
- const m=G.me,sp=SPEED[G.has.shoes?1:0]*.85,cap=capOf(m);const p=[...openPads(),...deals()].filter(p=>!p.lock&&p.cost-(G.paid[p.id]||0)<=G.money).sort((a,b)=>a.cost-b.cost)[0];if(p?.deal)buy(p);
+ const m=G.me,sp=SPEED[G.has.shoes?1:0]*.85,cap=capOf(m);const p=[...openPads(),...deals()].filter(p=>!p.lock&&leftCost(p)<=G.money).sort((a,b)=>leftCost(a)-leftCost(b))[0];if(p?.deal)buy(p);
  const stand=(to,r)=>{m.job=null;const n=dist(m,to)<r;to=botWay(m,route(m,to));walk(m,n?0:(to.x-m.x)*2,n?0:(to.z-m.z)*2,sp,dt)};
- if(p&&!p.deal)return stand(p,.5);
+ if(p&&!p.deal)return stand(p.id==='haul'&&G.haulPadWait?{x:p.x,z:p.z+1.8}:p,.5);
  for(const q of['y','p'])if(count(m.carry,q))return stand(G.seats.find(s=>wantsQ(s,q))?.t||{x:DOOR,z:-2.4},1.3);
  if(G.opened&&(G.till>=5e6||!G.taught2&&G.till>0||!lv('serve')&&G.guests.some(c=>c.pw)))return stand(AT.till,.4);
  if(G.opened&&(!m.job||count(m.carry,'b')===m.carry.length)){const s=st=>G.seats.filter(s=>s.st===st).sort((p,q)=>dist(p.t,m)-dist(q.t,m))[0],b=count(m.carry,'b');
@@ -1383,10 +1391,10 @@ function earnStep(need=0){
  if(held&&!(k&&m.carry.length<capOf(m)&&near(m,at)))return held.k==='b'?[AT.counter,'떡국을 판매대에 내려놓으세요']:[AT[DST[held.k]],'들고 있는 재료를 작업대에 내려놓으세요'];
  if(k)return[at,LACK[k][1]];
  return[AT.pile,'토끼들이 떡국을 만들고 있어요!',true,1]}function buyGuide(p,readyMessage){
- const left=Math.max(0,p.cost-(G.paid[p.id]||0)),need=Math.max(0,left-G.money),label=p.crew?p.name+(p.to>1?` Lv.${p.to}`:' 고용'):(p.name+(p.id.startsWith('rail')?' · '+p.sub:''));
+ const left=leftCost(p),need=Math.max(0,left-G.money),label=p.crew?p.name+(p.to>1?` Lv.${p.to}`:p.id==='haul'?` ${p.i+1}번째 고용`:' 고용'):(p.name+(p.id.startsWith('rail')?' · '+p.sub:''));
  const hint={key:guideKey(p),ready:!need};
  if(!need&&p.deal)return[G.me,p.name+(/[13]$/.test(p.name)?'을':'를')+(p.to>1?' 키워 봐요!':' 고용해 봐요!'),true,1,p,hint]; // 갈 곳이 없으니 화살표 대신 토끼 관리 버튼과 그 토끼 줄에 노란 테두리를 두릅니다
- if(!need)return[p,readyMessage||label+' 칸에 서 보세요!',true,0,null,hint];
+ if(!need)return[p,readyMessage||(p.id==='haul'&&G.haulPadWait?'칸에서 나갔다가 다시 들어오세요!':label+' 칸에 서 보세요!'),true,0,null,hint];
  const e=earnStep(need);return[e[0],label+'까지 '+won(need,1)+' 더 필요해요.\n'+e[1],true,e[3],null,hint];
 }
 /* 구매 안내 글상자는 레일 스탬프 안내처럼 처음 5초, 구매 가능해지면 다시 5초.
@@ -1434,7 +1442,7 @@ function target(){
  if(G.opened&&!lv('serve')&&G.guests.some(c=>c.line===2&&!c.path.length)){lesson=true;return[AT.till,'']} // 서빙토끼를 고용하기 전에는 계산할 손님을 화살표로 알려 줍니다
  const guide=core?null:topGuide(all);if(guide&&!G.has.field)return guide;
   /* 가득 찬 작업대: 레일이나 서빙토끼가 대신 나르거나 지금 살 수 있는 칸이 있으면 구매 안내를 그대로 둡니다 */
-  const goal=core||p,canBuy=!guide&&goal&&(!core||firstSaleGuideStarted())&&goal.cost-(G.paid[goal.id]||0)<=G.money;
+  const goal=core||p,canBuy=!guide&&goal&&(!core||firstSaleGuideStarted())&&leftCost(goal)<=G.money;
   if(!canBuy)for(const id in POST)if(near(m,AT[POST[id]])&&jammed(id)&&!carriedOut(id))return[m,'완성품이 가득 찼습니다. 먼저 옮겨 주세요',!!guide];
  if(core&&firstSaleGuideStarted())return buyGuide(core);
  if(guide)return guide;
@@ -1541,7 +1549,7 @@ function draw(dt,now){
  puffs=puffs.filter(p=>{p.a+=dt*1.5;p.vy-=dt*11;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.position.y=Math.max(.1,p.m.position.y+p.vy*dt);p.m.material.opacity=1-p.a;if(p.a>=1){scene.remove(p.m);p.m.material.dispose();return false}return true});
  // 구매 칸
  const open=atTitle?[]:openPads();for(const[id,o]of padMesh)if(!open.some(p=>p.id===id)){scene.remove(o);o.material.map.dispose();padMesh.delete(id)}
- for(const p of open){let o=padMesh.get(p.id);const left=p.cost-(G.paid[p.id]||0);const mark=left+p.name+p.sub;if(!o){const tx=board(256,256,g=>drawPad(g,p,left));o=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,p.id.startsWith('cafe')?.085:.05,p.z);o.last=mark;scene.add(o);padMesh.set(p.id,o)}
+ for(const p of open){let o=padMesh.get(p.id);const left=leftCost(p);const mark=left+p.name+p.sub;if(!o){const tx=board(256,256,g=>drawPad(g,p,left));o=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,p.id.startsWith('cafe')?.085:.05,p.z);o.last=mark;scene.add(o);padMesh.set(p.id,o)}
   if(o.last!==mark){o.last=mark;drawPad(o.material.map.image.getContext('2d'),p,left);o.material.map.needsUpdate=true}
   o.scale.setScalar(1.92+(!p.lock&&left<=G.money?Math.sin(now*5)*.07:0))}
  const tg=G.seen&&!cut&&!topGuideFinished()&&!stampIntro()?target():null,show=arrowOn(tg);arrow.visible=show;if(show){arrow.position.set(tg[0].x,2.5+Math.sin(now*5)*.2,tg[0].z);arrow.rotation.y=now*2}
@@ -1618,7 +1626,7 @@ function unlockUi(hold=false){
 const GOODS_NAME={r:'벼',t:'가래떡',s:'떡국떡',z:'애호박',c:'당근',k:'김',e:'달걀',zc:'썬 애호박',cc:'썬 당근',kc:'썬 김',zf:'볶은 애호박',cf:'볶은 당근',kf:'김자반',jf:'지단',b:'떡국',h:'배추',p:'만두',y:'식혜',d:'빈 그릇',rc:'식혜용 벼',g:'고추',m:'김치',wf:'떡로플',cb:'원두',mu:'우유',lt:'떡국라떼'};
 function infoUi(){
  const m=G.me,nearby=openPads().filter(p=>dist(p,m)<3.3).sort((a,b)=>dist(a,m)-dist(b,m))[0],el=$('padInfo');
- el.hidden=!nearby;if(nearby){el.style.setProperty('--pad',padColor(nearby));text($('padTitle'),nearby.name+' · '+nearby.sub);text($('padDetail'),nearby.lock?'도장 필요':won(Math.max(0,nearby.cost-(G.paid[nearby.id]||0)),1)+' 남음 · '+(G.money>=nearby.cost-(G.paid[nearby.id]||0)?'구매 칸에 서기':'돈을 모아 구매하기'))}
+ el.hidden=!nearby;if(nearby){el.style.setProperty('--pad',padColor(nearby));text($('padTitle'),nearby.name+' · '+nearby.sub);text($('padDetail'),nearby.lock?'도장 필요':won(leftCost(nearby),1)+' 남음 · '+(nearby.id==='haul'&&G.haulPadWait?'다시 칸에 들어오기':G.money>=leftCost(nearby)?'구매 칸에 서기':'돈을 모아 구매하기'))}
  const c=$('carryInfo'),kinds=[...new Set(m.carry.map(i=>i.k))];c.hidden=!kinds.length;if(kinds.length)text(c,`지게 ${m.carry.length}/${capOf(m)} · `+kinds.map(k=>`${GOODS_NAME[k]||k}×${count(m.carry,k)}`).join(' · '));
 }
 const STAMP_INTROS=[
@@ -1685,12 +1693,12 @@ const FACE=(()=>{const K='stroke="#3a2018" stroke-width="2.5" stroke-linejoin="r
  const hex=c=>'#'+c.toString(16).padStart(6,'0');
  return(id,l)=>{const[body,top,behind='']=A[id],c=LV[l||1],h=HATS.includes(id),L=h?'rotate(-24 34 40) translate(-4 2)':'rotate(-8 38 22)',R=h?'rotate(24 66 40) translate(4 2)':'rotate(8 62 22)';
   return`<svg viewBox="0 -4 102 102" aria-hidden="true">${behind}<g ${K} fill="#fff"><ellipse cx="38" cy="22" rx="8.5" ry="21" transform="${L}"/><ellipse cx="62" cy="22" rx="8.5" ry="21" transform="${R}"/></g><g fill="#ffb3b3"><ellipse cx="38" cy="23" rx="3.8" ry="14" transform="${L}"/><ellipse cx="62" cy="23" rx="3.8" ry="14" transform="${R}"/></g><path d="M27 120V94q0-20 23-20t23 20v26z" fill="${id==='mill'?'@A':'@K'}" ${K}/>${body}<ellipse cx="50" cy="55" rx="24" ry="20.5" fill="#fff" ${K}/><circle cx="41" cy="55" r="3" fill="#3a2018"/><circle cx="59" cy="55" r="3" fill="#3a2018"/><path d="M47 61h6l-3 3z" fill="#e4512f"/><circle cx="35" cy="62" r="3" fill="#ffc9c0"/><circle cx="65" cy="62" r="3" fill="#ffc9c0"/>${top}</svg>`.replaceAll('@K',hex(c)).replaceAll('@A',hex(lite(c)))}})();
-const teamDot=()=>{const b=$('teamB'),on=!!pick;b.hidden=!G.taught;b.classList.toggle('glow',on);$('teamN').hidden=!deals().some(p=>p.cost<=G.money)};
+const teamDot=()=>{const b=$('teamB'),on=!!pick;b.hidden=!G.taught;b.classList.toggle('glow',on);$('teamN').hidden=!deals().some(p=>leftCost(p)<=G.money)};
 const samePick=p=>!!(pick&&p&&p.id===pick.id&&p.i===pick.i&&p.to===pick.to);
 function floorHireText(c){const place=c.id==='haul'?'꽃신 왼쪽':c.id==='serve'?'가게 왼쪽 위':c.id==='wrap'?'만두 빚기 칸 아래':'작업대 앞';return `${place} 고용 칸에 서서 고용해요 · ${man(Math.max(0,crewCost(c)-(G.paid[c.id]||0)))}`}
 function teamUi(){
  text($('teamM'),'보유금 '+man(G.money));for(let i=0;i<3;i++)$('tb'+i).setAttribute('aria-selected',i===teamTab);teamDeals=deals();
- const btn=(p,s,hire)=>`<button class="tBuy${hire?' hire':''}" data-k="${teamDeals.indexOf(p)}" ${p.cost>G.money?'disabled':''}>${s} · ${man(p.cost)}</button>`;
+ const btn=(p,s,hire)=>`<button class="tBuy${hire?' hire':''}" data-k="${teamDeals.indexOf(p)}" ${leftCost(p)>G.money?'disabled':''}>${s} · ${man(leftCost(p))}</button>`;
  const card=(id,name,l,state,line,p,tag='')=>`<li class="tCard${l?'':' none'}${samePick(p)?' pick':''}"><div class="tHead"><span class="tFace">${FACE(id,l)}</span><span class="tName"><b>${name}</b><small>${state}</small></span>${tag}</div><p>${line}</p>${l?`<i class="tBar"><i style="width:${l/MAX_LV*100}%"></i></i>`:''}${p?btn(p,l?'레벨업':'+ 고용하기',!l):l?'<button class="tBuy" disabled>최고 레벨</button>':''}</li>`;
  const work='<em>근무 중</em>',level=l=>`Lv.${l} / ${MAX_LV}`;let s='';
  for(const id of TEAM_TABS[teamTab]){const c=CREW.find(c=>c.id===id),n=lv(id),open=c.req.every(meets);
@@ -1747,7 +1755,7 @@ function load(d){if(![2,3,4,5,6,7,8,9,10,11,12,13].includes(d?.v))return false;G
   for(const[k,to]of Object.entries({spr1:['wr1','wr2','wr3'],spr2:['wz1','wz2','wz3','wc1','wc2','wc3'],hen2:['we1','we2'],hen3:['we3']})){if(G.has[k])for(const t of to)G.has[t]=1;delete G.has[k];G.money+=G.paid[k]||0;delete G.paid[k]}
   for(const[id,ks]of[['haul',['rice','farm','hen']],['serve',['serve','clean','wash']]]){const l=ks.map(k=>G.crew[k]||0).filter(Boolean),r=l.length&&Math.round(l.reduce((a,b)=>a+b)/l.length);for(const k of ks){delete G.crew[k];G.money+=G.paid[k]||0;delete G.paid[k]}if(l.length)G.crew[id]=r>1?TEAM_N-1+r:l.length}}
  for(const id of HAULERS){const n=G.crew[id];if(typeof n==='number'){G.crew={...G.crew,[id]:Array(Math.min(TEAM_N,n)).fill(Math.max(1,n-TEAM_N+1))}}} // 예전 저장: 1~4는 1단계 마릿수, 5부터는 네 마리 모두 2단계, 3단계…
- for(const c of CREW)if(G.paid[c.id]&&(lv(c.id)||!FLOOR_HIRE.includes(c.id))){G.money+=G.paid[c.id];G.paid={...G.paid};delete G.paid[c.id]} // 없어진 고용·레벨업 칸에 내던 돈은 돌려드립니다
+ for(const c of CREW)if(G.paid[c.id]&&!floorCanHire(c)){G.money+=G.paid[c.id];G.paid={...G.paid};delete G.paid[c.id]} // 없어진 고용·레벨업 칸에 내던 돈은 돌려드립니다
  for(const p of openPads())if(G.paid[p.id]>=p.cost){G.money+=G.paid[p.id]-p.cost+1000;G.paid[p.id]=p.cost-1000} // 값이 내린 칸에 더 낸 돈은 돌려드립니다
  G.plants=plots();for(let i=0;i<HAUL_N;i++){if(i<lv('haul'))G.staff.push(actor([-11,-1,3,-5,-9,1][i],[3.5,9.5,11,3,11,3][i],{role:'haul',i}));if(i<lv('serve'))G.staff.push(actor(12.4+i*.6,.9,{role:'serve',i}))}if(G.opened)initHall();delete G.goods;ungoods(d.goods);if(!G.has.hallRail)G.table.push(...G.hallStock.splice(0)); // 홀 레일을 사기 전에는 홀 떡국상이 없으니 떡국상으로 옮깁니다
  if(d.v<9){
