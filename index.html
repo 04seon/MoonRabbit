@@ -273,7 +273,10 @@ const PADS=[
  {id:'kim',name:'김칫독',sub:'김치만두',cost:15000000,x:13.1,z:9.7,req:['chili']},
  {id:'sik2',name:'항아리 하나 더',sub:'식혜 두 배',cost:25000000,x:15,z:10.55,req:['sik','mandu','hall3']},
  {id:'vip',name:'귀빈실',sub:'단골 모시기',cost:40000000,x:19.18,z:9.59,req:['sik','mandu','hall4']},
- {id:'shop2',name:'카페 개업',sub:'',cost:200000000,x:16.94,z:-4.06,req:['#serve']}];
+ {id:'shop2',name:'카페 개업',sub:'',cost:200000000,x:16.94,z:-4.06,req:['#serve']},
+ {id:'cafeBeans',name:'원두밭',sub:'원두 수확',cost:30000000,x:29.5,z:10.2,req:['shop2']},
+ {id:'cafeDairy',name:'소농장',sub:'젖소 3마리',cost:40000000,x:37.2,z:10.2,req:['shop2']},
+ {id:'cafeCoffee',name:'커피 머신',sub:'떡국라떼',cost:50000000,x:33.6,z:9.4,req:['cafeBeans','cafeDairy']}];
 /* 달나라 여권: 도장 다섯 개가 곧 진행도입니다. 앞의 네 개를 받아야 가게로 확장 칸에 돈을 낼 수 있고, 확장하면 마지막 도장이 찍힙니다. gift는 도장마다 받는 돈 */
 const STAMPS=[
  {id:'hire',name:'고용',goal:'떡메·칼·국자토끼 고용하기',max:3,gift:50000,now:()=>['mill','cut','cook'].filter(k=>lv(k)).length},
@@ -288,7 +291,7 @@ const STAMPS2=[{id:'serve',name:'서빙',goal:'서빙토끼 네 마리 고용하
  {id:'vip',name:'단골',goal:'특별 손님 세 팀 대접하기',max:3,gift:30000000,now:()=>G.vips},
  {id:'shop2',name:'개업',goal:'카페 개업하기',max:1,gift:0,now:()=>G.has.shop2?1:0}];
 /* 3쪽: 카페 개업 후 활성화. 후속 메뉴가 구현되기 전에는 완성 도장을 지급하지 않습니다. */
-const STAMPS3=[{id:'cafe',name:'카페',goal:'떡로플·떡국라떼·떡카롱 모두 팔기',max:3,gift:0,now:()=>G.cafe.sold?1:0},
+const STAMPS3=[{id:'cafe',name:'카페',goal:'떡로플·떡국라떼·떡카롱 모두 팔기',max:3,gift:0,now:()=>Number(G.cafe.waffles>0)+Number(G.cafe.lattes>0)},
  {id:'bunsik',name:'분식',goal:'떡볶이와 떡꼬치 팔기',max:1,gift:0,now:()=>0,future:1},
  {id:'manager',name:'점장',goal:'두 가게를 점장토끼에게 맡기기',max:1,gift:0,now:()=>0,future:1},
  {id:'street',name:'거리',goal:'세 가게를 함께 운영하기',max:1,gift:0,now:()=>0,future:1},
@@ -344,8 +347,14 @@ for(const r of Object.values(RAILS)){r.seg=[];r.len=0;for(let i=1;i<r.path.lengt
 const along=(r,d)=>{const s=r.seg.find(s=>d<=s.s+s.l)||r.seg[r.seg.length-1],k=clamp((d-s.s)/s.l,0,1);return[s.a[0]+(s.b[0]-s.a[0])*k,s.a[1]+(s.b[1]-s.a[1])*k]};
 /* ───────── 장소 ───────── */
 /* w, d 가 있는 곳은 바닥의 파란 칸입니다. 그림과 인식 범위가 같은 값을 써서 어긋나지 않습니다 */
-const CAFE={x:34,price:80000,batch:2,seconds:2.2,max:24,reserve:18};
-const AT={cafeSupply:{x:26.2,z:4.65,w:2.3,d:1.1,label:'가래떡 집기',need:'shop2'},cafeBake:{x:29.6,z:2.0,w:2.4,d:1.4,label:'떡로플 굽기',need:'shop2'},cafeOut:{x:32.3,z:1.45,w:2.2,d:1.1,label:'떡로플 집기',need:'shop2'},cafeSell:{x:35,z:-.85,w:3.1,d:1.3,label:'팔기',need:'shop2'},cafeCash:{x:37.6,z:3.15,w:2.3,d:1.25,label:'',need:'shop2'},mill:{x:-13.03,z:1.35,w:2.4,d:1.5,label:'떡방아'},board:{x:-5,z:1.35,w:2.4,d:1.5,label:'떡 썰기'},pot:{x:5.35,z:1.49,w:2.8,d:1.2,label:'끓이기'},counter:{x:0,z:-4.65,w:4.6,d:1.4,label:'팔기'},pile:{x:6.1,z:-4.8,w:2.8,d:1.2,label:''},
+const CAFE={x:34,price:80000,batch:2,seconds:2.2,max:24,reserve:18,lattePrice:120000,latteSeconds:2.4,latteMax:12,beanSeconds:16/12,milkSeconds:4,cows:3,soupReserve:24};
+const AT={
+ cafeBeans:{x:29.5,z:13.15,w:2.25,d:1.1,label:'원두 집기',need:'cafeBeans'},
+ cafeDairy:{x:37.2,z:13.15,w:2.25,d:1.1,label:'우유 집기',need:'cafeDairy'},
+ cafeSoup:{x:26.2,z:8.6,w:2.3,d:1.1,label:'떡국 집기',need:'cafeCoffee'},
+ cafeCoffee:{x:33.6,z:9.4,w:2.35,d:1.3,label:'라떼 만들기',need:'cafeCoffee'},
+ cafeLatte:{x:35.9,z:9.4,w:2.0,d:1.1,label:'라떼 집기',need:'cafeCoffee'},
+ cafeSupply:{x:26.2,z:4.65,w:2.3,d:1.1,label:'가래떡 집기',need:'shop2'},cafeBake:{x:29.6,z:2.0,w:2.4,d:1.4,label:'떡로플 굽기',need:'shop2'},cafeOut:{x:32.3,z:1.45,w:2.2,d:1.1,label:'떡로플 집기',need:'shop2'},cafeSell:{x:35,z:-.85,w:3.1,d:1.3,label:'팔기',need:'shop2'},cafeCash:{x:37.6,z:3.15,w:2.3,d:1.25,label:'',need:'shop2'},mill:{x:-13.03,z:1.35,w:2.4,d:1.5,label:'떡방아'},board:{x:-5,z:1.35,w:2.4,d:1.5,label:'떡 썰기'},pot:{x:5.35,z:1.49,w:2.8,d:1.2,label:'끓이기'},counter:{x:0,z:-4.65,w:4.6,d:1.4,label:'팔기'},pile:{x:6.1,z:-4.8,w:2.8,d:1.2,label:''},
  chop:{x:-7.06,z:8.79,w:2.4,d:1.4,label:'고명 썰기',kit:1},fry:{x:.13,z:8.78,w:2.4,d:1.4,label:'볶기',kit:1},
  paddy:{x:-13.86,z:6.99,r:3},rack:{x:-10.75,z:.6,r:1.15},tray:{x:-2.73,z:.6,r:1.15},potL:{x:2.3,z:.9,r:1.3},table:{x:SOUP_X,z:-.1,r:1.4},field:{x:-13.85,z:16.2,r:3.2},ctray:{x:-4.7,z:8.25,r:1.15},fout:{x:2.9,z:8.25,r:1.15},egg:{x:5.6,z:15.5,r:1.5},
  hallDrop:{x:14.3,z:-.01,w:1.15,d:.63,label:'홀 떡국\n넣기',shop:1,need:'hallRail'},hallTable:{x:HALL_TX+1.04,z:HALL_TZ,r:1.0},till:{x:21.96,z:-3.5,w:2.8,d:1.1,label:'계산',shop:1},
@@ -364,7 +373,7 @@ const plots=()=>[...paddy(),...Object.keys(PLOTS).flatMap(k=>G.has[k]?PLOTS[k]()
 /* 솥과 볶음 아궁이의 자리(z). 처음에는 아래쪽에 하나, 하나 더 사면 바로 위쪽에 놓입니다. 재료 받침은 왼쪽에 있고, 일하는 토끼는 받침과 솥(아궁이) 사이에 섭니다 */
 const pots=()=>G.has.pot2?[-.26,-2.06]:[-.26],stoves=()=>G.has.fry2?[7.28,5.81]:[7.28];
 /* 솥이나 아궁이가 둘이면 사이 틈에 끼지 않게 한 덩어리로 막습니다 */
-const solids=()=>{const s=[[-4.9,-.35,1],G.has.pot2?[POT_X,-1.16,1.5]:[POT_X,-.26,.87],[-2,-6.25,1.05],[-.7,-6.25,1.05],[.7,-6.25,1.05],[2,-6.25,1.05],[-13.05,-.45,.72]];if(G.has.kit)s.push([-7.06,7.19,1],G.has.fry2?[.73,6.55,1.4]:[.73,7.28,.85]);if(G.has.coop)s.push([8.5,15.7,1.2]);if(G.opened){if(G.has.hallRail)s.push([HALL_TX,HALL_TZ,.45]);for(const x of[20.96,21.96,22.96])s.push([x,-2.55,.2]);for(const t of tables())s.push([t.x,t.z,.5]);if(G.has.sik){s.push([SIK_POS.jarX,SIK_POS.jarZ,.56]);if(G.has.sik2)s.push([SIK_POS.jarX,SIK_POS.jar2Z,.56])}if(G.has.kim)s.push([KIM_POS.x,KIM_POS.jarZ,.56]);if(G.has.mandu)s.push([MAN_POS.x,MAN_POS.z-.2,.95],[MAN_POS.steamX,MAN_POS.steamZ,.65]);if(G.has.vip)s.push([VT.x-.7,VT.z,.6],[VT.x+.7,VT.z,.6])}if(G.has.shop2)s.push([29.6,.25,.85],[34.0,-2.3,.8],[35.2,-2.3,.8],[36.4,-2.3,.8]);return s};
+const solids=()=>{const s=[[-4.9,-.35,1],G.has.pot2?[POT_X,-1.16,1.5]:[POT_X,-.26,.87],[-2,-6.25,1.05],[-.7,-6.25,1.05],[.7,-6.25,1.05],[2,-6.25,1.05],[-13.05,-.45,.72]];if(G.has.kit)s.push([-7.06,7.19,1],G.has.fry2?[.73,6.55,1.4]:[.73,7.28,.85]);if(G.has.coop)s.push([8.5,15.7,1.2]);if(G.opened){if(G.has.hallRail)s.push([HALL_TX,HALL_TZ,.45]);for(const x of[20.96,21.96,22.96])s.push([x,-2.55,.2]);for(const t of tables())s.push([t.x,t.z,.5]);if(G.has.sik){s.push([SIK_POS.jarX,SIK_POS.jarZ,.56]);if(G.has.sik2)s.push([SIK_POS.jarX,SIK_POS.jar2Z,.56])}if(G.has.kim)s.push([KIM_POS.x,KIM_POS.jarZ,.56]);if(G.has.mandu)s.push([MAN_POS.x,MAN_POS.z-.2,.95],[MAN_POS.steamX,MAN_POS.steamZ,.65]);if(G.has.vip)s.push([VT.x-.7,VT.z,.6],[VT.x+.7,VT.z,.6])}if(G.has.shop2)s.push([29.6,.25,.85],[34.0,-2.3,.8],[35.2,-2.3,.8],[36.4,-2.3,.8]);if(G.has.cafeCoffee)s.push([33.6,7.8,.85]);return s};
 /* 홀: 한 줄에 테이블 두 개, 테이블마다 양쪽에 한 자리씩. st 0 빈자리, 1 오는 중, 2 기다림, 3 먹는 중, 4 치워야 함, 5 식혜 기다림, 6 식혜 마시는 중 */
 const VT={x:20.76,z:11},vipSeat=()=>({t:VT,st:0,b:[],p:[],y:[]}); // 귀빈실의 상. 치울 때는 다른 자리와 똑같이 다룹니다
 /* 귀빈실: 홀 앞쪽에 붙은 방. 문은 홀 쪽(DOOR_X)에 있고, 앞쪽은 툇마루처럼 트여 있습니다 */
@@ -475,7 +484,7 @@ function hallStep(dt){
  const m=G.me;if(G.till>0&&near(m,AT.till)){const d=Math.min(G.till,Math.max(1000,Math.ceil(G.till*dt*5/1000)*1000));G.till-=d;G.money+=d;G.tilled=1;if(!quiet){gain+=d;gainT=.9;billFx(21.96,-4.75,G.till)}}}
 /* ───────── 상태 ───────── */
 const actor=(x,z,o)=>({x,z,vx:0,vz:0,dir:0,carry:[],cool:0,walk:0,lx:0,lz:0,...o});
-const cafeBlank=()=>({supply:[],input:[],out:[],counter:[],pile:0,sold:0,earned:0,work:0,transfer:0,spawn:0,customers:[]});
+const cafeBlank=()=>({supply:[],input:[],out:[],counter:[],beans:[],milk:[],soup:[],beanIn:[],milkIn:[],soupIn:[],latteOut:[],pile:0,sold:0,waffles:0,lattes:0,earned:0,work:0,latteWork:0,beanClock:0,milkClock:0,soupClock:0,transfer:0,spawn:0,customers:[]});
 const blank=()=>({cafe:cafeBlank(),money:0,earned:0,sold:0,time:0,has:{},crew:{},paid:{},best:0,topGuideUntil:0,stampIntroUntil:0,stampIntroMessage:null,st:{},taught:0,seen:false,
  rack:[],cut:{in:[],out:[]},chop:{in:[],out:[]},fry:{in:[],out:[]},wrap:{in:[]},steam:{in:[],out:[]},veg:[],kim:[],tG:0,sik:{in:[],out:[]},pot:{s:[],z:[],c:[],k:[],j:[]},table:[],hallStock:[],counter:[],eggs:[],plants:paddy(),pile:0,mill:[],topped:false,price:0,kinds:0,notified:{},laneReady:[],
  belt:Object.fromEntries(Object.keys(RAILS).map(k=>[k,[]])),me:actor(0,-3.52,{me:true})/* 시작 자리: 팔기 칸 앞 */,staff:[],cust:[],opened:0,taught2:0,washed:0,tilled:0,seats:[],guests:[],clean:[],sink:[],till:0,mandus:0,siks:0,vips:0,vip:null,vs:vipSeat(),vT:8,dealt:0,tH:1,tW:0,tB:0,tM:0,tY:0,tT:0,tK:0,tC:0,tE:0,tF:0,tP:0,tS:[0,0,0,0,0]});
@@ -607,17 +616,25 @@ const CK={cut:{},cook:{},mill:{},chop:{},fry:{},wrap:{}};
 function rate(id,T,ME){let r=lv(id)?1/T[lv(id)]:0;if(near(G.me,AT[POST[id]])){r+=1/ME;G.me.act=id}for(const a of G.staff)if(a.act===id)r+=1/T[rankOf(a)];return r*TIERS[gear(id)]}
 /* ───────── 카페 1차: 본점의 여유 가래떡 → 떡로플 굽기 → 포장 판매 ───────── */
 function cafeHandle(a){
- const c=G.cafe,room=a.carry.length<capOf(a);
- if(near(a,AT.cafeBake)&&drop(a,'t',c.input,CAFE.max))return true;
- if(near(a,AT.cafeSell)&&drop(a,'wf',c.counter,CAFE.max))return true;
- if(room&&near(a,AT.cafeSupply)&&c.supply.length){move(c.supply,a.carry);return true}
- if(room&&near(a,AT.cafeOut)&&c.out.length){move(c.out,a.carry);return true}
+ const c=G.cafe,room=a.carry.length<capOf(a),has=k=>count(a.carry,k);
+ const give=(k,b,max=CAFE.latteMax)=>b.length<max&&drop(a,k,b,max);
+ if(near(a,AT.cafeBake)&&give('t',c.input,CAFE.max))return true;
+ if(near(a,AT.cafeSell)&&c.counter.length<CAFE.max&&(drop(a,'wf',c.counter)||drop(a,'lt',c.counter)))return true;
+ if(G.has.cafeCoffee&&near(a,AT.cafeCoffee)&&(give('b',c.soupIn)||give('cb',c.beanIn)||give('mu',c.milkIn)))return true;
+ if(!room)return false;
+ if(near(a,AT.cafeSupply)&&c.supply.length){move(c.supply,a.carry);return true}
+ if(near(a,AT.cafeOut)&&c.out.length){move(c.out,a.carry);return true}
+ // 첫 레시피에 필요한 세 재료를 함께 들 수 있게 한 종류의 과잉 집기를 막습니다.
+ const pick=(k,b,inbox)=>b.length&&has(k)<Math.min(8,CAFE.latteMax-inbox.length,Math.max(1,Math.floor(capOf(a)/3)))&&(move(b,a.carry),true);
+ if(G.has.cafeBeans&&near(a,AT.cafeBeans)&&pick('cb',c.beans,c.beanIn))return true;
+ if(G.has.cafeDairy&&near(a,AT.cafeDairy)&&pick('mu',c.milk,c.milkIn))return true;
+ if(G.has.cafeCoffee&&near(a,AT.cafeSoup)&&pick('b',c.soup,c.soupIn))return true;
+ if(G.has.cafeCoffee&&near(a,AT.cafeLatte)&&c.latteOut.length){move(c.latteOut,a.carry);return true}
  return false
 }
 function cafeStep(dt){
  if(!G.has.shop2)return;
  const c=G.cafe,m=G.me;
- // 본점 떡 생산을 먼저 보장합니다. 입력 재고 18개 이하일 때는 도마에서 빼지 않습니다.
  c.transfer=Math.min(.65,c.transfer+dt);
  if(c.transfer>=.65&&c.supply.length<CAFE.max){
   const safe=G.cut.in.length>CAFE.reserve&&(G.cut.in.length>28||G.cut.out.length>=20||G.pot.s.length>=12||G.table.length>=20);
@@ -628,23 +645,50 @@ function cafeStep(dt){
   c.work+=dt/CAFE.seconds;
   if(c.work>=1){c.work-=1;c.input.pop();for(let i=0;i<CAFE.batch;i++)c.out.push(make('wf',29.6,.9,.25))}
  }
+ // 원두 12그루가 16초에 한 개씩, 젖소 세 마리가 4초마다 한 통씩 생산합니다.
+ if(G.has.cafeBeans){c.beanClock=Math.min(CAFE.beanSeconds,c.beanClock+dt);if(c.beanClock>=CAFE.beanSeconds&&c.beans.length<CAFE.max){c.beanClock=0;c.beans.push(make('cb',29.5,.4,13))}}
+ if(G.has.cafeDairy){c.milkClock=Math.min(CAFE.milkSeconds,c.milkClock+dt);if(c.milkClock>=CAFE.milkSeconds&&c.milk.length<=CAFE.max-CAFE.cows){c.milkClock=0;for(let i=0;i<CAFE.cows;i++)c.milk.push(make('mu',37.2,.4,13))}}
+ if(G.has.cafeCoffee){
+  // 본점의 떡국상을 24그릇 이하로 비우지 않고 여유분만 받침으로 옮깁니다.
+  c.soupClock=Math.min(.8,c.soupClock+dt);
+  if(c.soupClock>=.8&&G.table.length>CAFE.soupReserve&&c.soup.length<CAFE.max){move(G.table,c.soup);c.soupClock=0}
+  if(c.soupIn.length&&c.beanIn.length&&c.milkIn.length&&c.latteOut.length<CAFE.max&&near(m,AT.cafeCoffee)){
+   c.latteWork+=dt/CAFE.latteSeconds;
+   if(c.latteWork>=1){c.latteWork-=1;c.soupIn.pop();c.beanIn.pop();c.milkIn.pop();c.latteOut.push(make('lt',33.6,1.1,7.8))}
+  }
+ }
  const q=c.customers.filter(o=>!o.out);
  c.spawn-=dt;
  if(q.length<4&&c.spawn<=0){c.spawn=1.6;const o={x:39.2,z:-12.25,dir:0,walk:0,kind:Math.random()*4|0,id:Math.random(),wait:.25,out:0};c.customers.push(o);q.push(o)}
  q.forEach((o,i)=>{const z=-4.35-i*1.5,ok=go(o,35,Math.abs(o.x-35)>.13?Math.min(o.z,-10.6):z,dt)&&Math.abs(o.z-z)<.1;
-  if(i===0&&ok&&c.counter.length&&(o.wait-=dt)<=0){c.counter.pop();o.out=1;o.path=[[38.8,-4.35],[38.8,-12.25]];c.sold++;c.pile+=CAFE.price;c.earned+=CAFE.price;G.earned+=CAFE.price;if(!quiet)sfx.pay()}
+  if(i===0&&ok&&c.counter.length&&(o.wait-=dt)<=0){const item=c.counter.shift(),price=item.k==='lt'?CAFE.lattePrice:CAFE.price;o.food=item.k;o.out=1;o.path=[[38.8,-4.35],[38.8,-12.25]];c.sold++;if(item.k==='lt')c.lattes++;else c.waffles++;c.pile+=price;c.earned+=price;G.earned+=price;if(!quiet)sfx.pay()}
  });
  for(const o of c.customers)if(o.out===1){const p=o.path[0];if(p&&go(o,p[0],p[1],dt))o.path.shift();if(!o.path.length)o.out=2}
  c.customers=c.customers.filter(o=>o.out!==2);
  if(c.pile>0&&near(m,AT.cafeCash)){const d=Math.min(c.pile,Math.max(1000,Math.ceil(c.pile*dt*5/1000)*1000));c.pile-=d;G.money+=d;if(!quiet){gain+=d;gainT=.9;billFx(37.6,1.8,c.pile)}}
 }
 function cafeTarget(){const c=G.cafe,m=G.me,has=k=>m.carry.some(i=>i.k===k);
- if(has('wf'))return[AT.cafeSell,'떡로플을 카페 판매대에 내려놓으세요'];
- if(c.pile)return[AT.cafeCash,'카페 판매대 옆에 쌓인 돈을 챙기세요'];
+ if(has('wf')||has('lt'))return[AT.cafeSell,'완성된 메뉴를 카페 판매대에 내려놓으세요'];
+ if(c.pile&&!near(m,AT.cafeCash))return[AT.cafeCash,'카페 판매대 옆에 쌓인 돈을 챙기세요'];
  if(has('t'))return[AT.cafeBake,'가래떡을 떡로플 기계에 넣고 구워 보세요'];
+ if(G.has.cafeCoffee&&[['b',c.soupIn],['cb',c.beanIn],['mu',c.milkIn]].some(([k,q])=>has(k)&&q.length<CAFE.latteMax))return[AT.cafeCoffee,'떡국·원두·우유를 커피 머신에 넣으세요'];
+ if(G.has.cafeCoffee&&has('b')&&m.carry.length>=capOf(m)&&c.soupIn.length>=CAFE.latteMax)return[AT.counter,'떡국을 너무 많이 들었어요. 남는 떡국은 본점에 판매하세요'];
+ if(c.out.length&&(!c.waffles||!G.has.cafeCoffee))return[AT.cafeOut,'완성된 떡로플을 집으세요'];
+ if(c.input.length&&(!c.waffles||!G.has.cafeCoffee))return[AT.cafeBake,'떡로플 기계 앞에 서면 떡로플이 구워져요'];
+ if(c.counter.length&&!c.waffles)return[AT.cafeSell,'카페 손님이 떡로플을 사 갈 거예요!',true,1];
+ if(c.waffles){
+  const purchase=['cafeBeans','cafeDairy','cafeCoffee'].find(k=>!G.has[k]);
+  if(purchase){const p=openPads().find(p=>p.id===purchase);if(p)return buyGuide(p)}
+  if(G.has.cafeCoffee){
+   if(c.latteOut.length)return[AT.cafeLatte,'완성된 떡국라떼를 집으세요'];
+   if(c.soupIn.length&&c.beanIn.length&&c.milkIn.length)return[AT.cafeCoffee,'커피 머신 앞에서 떡국라떼를 만들어요'];
+   if(!c.soupIn.length)return[AT.cafeSoup,c.soup.length?'본점에서 온 떡국을 집으세요':'본점의 여유 떡국이 공급되기를 기다려 주세요',true,c.soup.length?0:1];
+   if(!c.beanIn.length)return[AT.cafeBeans,c.beans.length?'원두밭의 원두를 가져오세요':'원두가 자라고 있어요',true,c.beans.length?0:1];
+   if(!c.milkIn.length)return[AT.cafeDairy,c.milk.length?'소농장의 우유를 가져오세요':'젖소가 우유를 만들고 있어요',true,c.milk.length?0:1];
+  }
+ }
  if(c.out.length)return[AT.cafeOut,'완성된 떡로플을 집으세요'];
  if(c.input.length)return[AT.cafeBake,'떡로플 기계 앞에 서면 떡로플이 구워져요'];
- if(c.counter.length)return[AT.cafeSell,'카페 손님이 떡로플을 사 갈 거예요!',true,1];
  return[AT.cafeSupply,c.supply.length?'두 가게 사이 가래떡 받침에서 떡을 집으세요':'본점의 여유 가래떡이 받침으로 공급됩니다. 잠시 기다려 주세요',true,c.supply.length?0:1]
 }
 /* ───────── 한 걸음 ───────── */
@@ -868,6 +912,10 @@ function makeItems(){
  part('wf',shape(B,.56,.11,.49,0,.055,0),0xcc8740);
  part('wf',shape(B,.51,.055,.44,0,.135,0),0xf3b85b);
  part('wf',merge([-1,0,1].flatMap(i=>[shape(B,.035,.017,.43,i*.145,.168,0),shape(B,.50,.017,.035,0,.168,i*.135)])),0xa96a32);
+ // 원두 포대, 우유통, 포장용 떡국라떼 컵
+ part('cb',shape(S,.21,.12,.15,0,.12,0),0x78462e);part('cb',shape(B,.22,.025,.035,0,.235,0),0xb4845d);
+ part('mu',shape(C,.155,.25,.155,0,.125,0),0xf9faf1);part('mu',shape(C,.095,.095,.095,0,.275,0),0x55a5cc);part('mu',shape(C,.16,.065,.16,0,.12,0),0x8bbddc);
+ part('lt',shape(new T.CylinderGeometry(.15,.115,.29,14),1,1,1,0,.145,0),0xf5e0bf);part('lt',shape(C,.158,.065,.158,0,.31,0),0x694a38);part('lt',shape(C,.145,.09,.145,0,.145,0),0x5b9c87);
  part('bill',shape(B,.5,.06,.28,0,.03,0),0x58b368,2200);part('bill',shape(B,.16,.064,.16,0,.031,0),0xd9f2c9,2200);
  const leaf=new T.SphereGeometry(1,10,6);
  for(const[x,z,r]of[[.27,.1,.5],[-.24,.17,-.5],[.02,-.28,.1]])part('leaf',shape(leaf,.34,.09,.3,x,.42,z,0,r),0x3f9a3f,64);part('leaf',shape(C,.05,.5,.05,0,.22,0),0x4c8a35,64);part('leaf',shape(S,.13,.1,.13,0,.62,0),0xffb52e,64);
@@ -880,7 +928,7 @@ function put(k,x,y,z,ry=0,s=1,rz=0){for(const m of inst[k]){if(m.count>=m.instan
 function item(it,x,y,z,ry,dt){if(HEAP[it.k])ry+=it.r??=Math.random()*TAU;
  it.t=Math.min(1,it.t+dt*4.5);if(it.t<1){if(!it.go){it.go={x:it.cx??x,y:it.cy??y,z:it.cz??z}}const e=it.t*it.t*(3-2*it.t);it.cx=it.go.x+(x-it.go.x)*e;it.cy=it.go.y+(y-it.go.y)*e+Math.sin(Math.PI*it.t)*1.1;it.cz=it.go.z+(z-it.go.z)*e}else{it.go=null;it.cx=x;it.cy=y;it.cz=z}
  put(it.k==='rc'?'r':it.km?'pm':it.k,it.cx,it.cy,it.cz,ry);if(it.k==='b')for(const q of TOPS)if(it.on?.[q])put('b'+q,it.cx,it.cy,it.cz,ry)}
-const H={r:.23,t:.23,s:.1,z:.24,c:.24,k:.07,e:.3,j:.085,b:.29,zc:.1,cc:.1,kc:.08,zf:.1,cf:.1,kf:.09,jf:.1,w:.15,d:.15,h:.3,p:.24,y:.19,rc:.23,g:.19,m:.27,wf:.19};
+const H={r:.23,t:.23,s:.1,z:.24,c:.24,k:.07,e:.3,j:.085,b:.29,zc:.1,cc:.1,kc:.08,zf:.1,cf:.1,kf:.09,jf:.1,w:.15,d:.15,h:.3,p:.24,y:.19,rc:.23,g:.19,m:.27,wf:.19,cb:.19,mu:.32,lt:.32};
 /* 종류별로 따로 쌓기 */
 const cols=(a,ks,x,y,z,nx,dx,dz,dt)=>{const n={},sizes={},rows=Math.ceil(ks.length/nx);for(const it of a)sizes[it.k]=(sizes[it.k]||0)+1;for(const it of a){const i=ks.indexOf(it.k);if(i<0)continue;let h=n[it.k]??0,ox=0,oz=0;if(it.k==='e'){n.e=h+1;ox=(h%2-.5)*.27;oz=((h>>1)%2-.5)*.27;h=(h>>2)*Math.min(.24,1.75/Math.max(1,(sizes.e-1)>>2))}else n[it.k]=h+Math.min(H[it.k],1.75/Math.max(1,sizes[it.k]-1));item(it,x+(i%nx-(nx-1)/2)*dx+ox,y+h,z+((i/nx|0)-(rows-1)/2)*dz+oz,0,dt)}}; // 달걀은 네 개씩 한 층으로
 const grid=(a,x,y,z,nx,nz,dx,dz,h,dt)=>a.forEach((it,i)=>{const l=i/(nx*nz)|0,c=i%nx,r=(i/nx|0)%nz;item(it,x+(c-(nx-1)/2)*dx,y+l*h,z+(r-(nz-1)/2)*dz,0,dt)});
@@ -1016,6 +1064,9 @@ const ICON={mill:g=>{bunny(g,-28);rr(g,22,-34,40,26,6);rr(g,37,-8,10,44,4)},cut:
  chili:g=>{for(const[x,r]of[[-24,-.35],[22,.35]]){g.save();g.translate(x,0);g.rotate(r);g.fillStyle='#f0563c';P(g,()=>{g.moveTo(-13,-20);g.quadraticCurveTo(-14,16,6,40);g.quadraticCurveTo(16,10,13,-20);g.closePath()});g.fillStyle='#8fd16a';rr(g,-14,-28,28,11,5);rr(g,-3,-42,7,15,3);g.restore()}g.fillStyle='#fff'},
  kim:g=>{P(g,()=>{g.moveTo(-20,-24);g.quadraticCurveTo(-48,4,-24,38);g.lineTo(24,38);g.quadraticCurveTo(48,4,20,-24);g.closePath()});g.fillStyle='#f0563c';el(g,0,-26,24,10);g.fillStyle='#fff';g.beginPath();g.moveTo(-34,6);g.quadraticCurveTo(0,16,34,6);g.stroke()},
  vip:g=>{rr(g,-52,10,104,12,4);rr(g,-44,22,9,16,2);rr(g,35,22,9,16,2);el(g,0,-6,48,6);P(g,()=>{g.moveTo(-20,-8);g.lineTo(-18,-40);g.lineTo(18,-40);g.lineTo(20,-8);g.closePath()})},
+ cafeBeans:g=>{el(g,-22,3,20,33,-.45);el(g,23,-6,20,33,.45);g.fillStyle='#875332';el(g,-20,1,7,25,-.45);el(g,23,-6,7,25,.45);g.fillStyle='#fff'},
+ cafeDairy:g=>{rr(g,-41,-22,82,52,13);el(g,0,19,26,16);for(const x of[-38,38])el(g,x,-25,13,8);g.fillStyle='#4b4140';el(g,-17,-5,9,9);el(g,17,-5,9,9);g.fillStyle='#fff'},
+ cafeCoffee:g=>{rr(g,-42,-43,84,55,7);rr(g,-38,33,76,10,4);rr(g,-22,3,44,30,5);g.fillStyle='#8e5d40';rr(g,-20,3,40,8,2);g.fillStyle='#fff'},
  shop2:g=>{rr(g,-38,-46,64,84,5);g.beginPath();for(const y of[-28,-14,0]){g.moveTo(-26,y);g.lineTo(14,y)}g.stroke();g.fillStyle='#e4512f';el(g,24,20,18,18);g.fillStyle='#fff'},
  rail1:rail,rail2:rail,rail3:rail,rail4:rail,rail5:rail,hallRail:rail,cap1:pack3,cap2:pack3,cap3:pack3,field:sprout,field2:g=>{g.save();g.translate(-20,-8);g.scale(.72,.72);sprout(g);g.translate(56,28);sprout(g);g.restore()},
  shoes:g=>{P(g,()=>{g.moveTo(-48,-22);g.quadraticCurveTo(-20,-2,14,-10);g.quadraticCurveTo(44,-6,56,-26);g.quadraticCurveTo(62,22,30,24);g.lineTo(-44,24);g.quadraticCurveTo(-56,4,-48,-22)});el(g,4,8,8,6)},
@@ -1096,6 +1147,38 @@ function buildCafe(g){
  mesh(S,0xe6a74f,30.1,1.18,.8,.07,.07,.07,g);
  tray(37.6,1.8,2.3,1.2);
  for(const x of[28,39.5]){mesh(C,0xc56f54,x,.32,5.8,.39,.64,.39,g);mesh(S,0x699b58,x,.99,5.8,.56,.55,.56,g)}
+ // 뒷마당: 구매 칸과 모든 작업 구역 앞쪽에 통로 확보
+ f(0xe8c59a,33.2,.005,12.7,15.6,.05,12.8,false);
+ f(0xe7d7b9,33.2,.032,8.1,10.8,.04,3.15,false);
+ if(G.has.cafeBeans){
+  f(0x805535,29.5,.05,15.85,5.6,.1,4.15,false);
+  for(let i=0;i<3;i++)for(let j=0;j<4;j++){const x=27.65+j*1.23,z=14.65+i*1.23;mesh(C,0x856143,x,.32,z,.065,.6,.065,g);mesh(S,0x47814a,x,.64,z,.46,.48,.4,g);mesh(S,0x6dab58,x-.18,.78,z+.1,.28,.26,.25,g);for(const [dx,dz]of[[-.17,.31],[.18,.27],[.24,-.1]])mesh(S,0xc94b36,x+dx,.66,z+dz,.10,.10,.1,g)}
+  tray(29.5,11.95,2.25,1.05)
+ }
+ if(G.has.cafeDairy){
+  f(0x90b85a,37.15,.05,16.05,5.45,.1,4.05,false);
+  for(const x of[34.55,39.75])for(const z of[14.25,15.95,17.9])f(0xc08c55,x,.39,z,.14,.78,.14);
+  for(const x of[34.55,39.75])for(const y of[.32,.66])f(0xc08c55,x,y,16.05,.12,.11,3.8);
+  for(const y of[.32,.66])f(0xc08c55,37.15,y,17.9,5.25,.11,.12);
+  for(const [x,z,r]of[[35.65,15.4,.2],[38.25,15.4,-.2],[37.05,16.85,-.2]]){
+   const cow=new T.Group();cow.position.set(x,0,z);cow.rotation.y=r;g.add(cow);
+   const q=(geo,c,x,y,z,sx,sy,sz)=>mesh(geo,c,x,y,z,sx,sy,sz,cow);
+   q(S,0xfff6df,0,.7,0,.48,.44,.73);q(S,0x3d3636,-.24,.84,.04,.29,.3,.38);q(S,0x3d3636,.30,.63,-.25,.22,.28,.29);
+   for(const dx of[-.29,.29])for(const dz of[-.38,.39]){q(C,0xfff6df,dx,.25,dz,.10,.45,.10);q(C,0x3d3636,dx,.07,dz,.115,.12,.115)}
+   q(S,0xfff6df,0,.83,.61,.39,.36,.37);q(S,0xeeb7ae,0,.67,.9,.32,.20,.16);
+   for(const dx of[-.36,.36]){q(S,0x3d3636,dx,.96,.59,.18,.09,.12);q(S,0xffe4b3,dx*.65,1.15,.58,.08,.14,.075);q(S,0x30292a,dx*.58,.89,.88,.049,.06,.039)}
+   q(S,0xeaa6a0,0,.32,-.02,.21,.12,.25);
+  }
+  tray(37.2,11.95,2.25,1.05)
+ }
+ if(G.has.cafeCoffee){
+  tray(26.2,7.35,2.1,1.25);tray(31.35,7.8,2.3,1.25);tray(35.9,7.8,1.75,1.25);
+  f(0xa8754f,33.6,.46,7.8,2.05,.92,1.35);
+  f(0x516b70,33.6,1.28,7.8,1.65,.69,1.13);f(0x36454a,33.6,1.69,7.8,1.67,.14,1.17);
+  f(0xd5dcd9,33.6,1.28,8.43,1.40,.49,.10);f(0x384a4e,33.6,1.17,8.50,.88,.25,.12);
+  for(const dx of[-.38,.38]){f(0x2f3d40,33.6+dx,1.4,8.52,.10,.10,.16);f(0x96c9be,33.6+dx,1.51,8.51,.075,.075,.03)}
+  f(0xa4babd,33.6,.99,8.54,1.35,.06,.3);
+ }
 }
 function rebuild(){
  if(!built)return;if(stat){scene.remove(stat);stat.traverse(o=>{if(/^(Shape|Plane)Geometry$/.test(o.geometry?.type))o.geometry.dispose();if(o.material?.map){o.material.map.dispose();o.material.dispose()}})}const g=stat=new T.Group();scene.add(g);const S=sph(),B=box(),C=cyl(),flat=(c,x,z,w,d,y)=>{const m=mesh(B,c,x,y,z,w,.04,d,g,false);return m},h=G.has,hg=hallG=new T.Group();g.add(hg);
@@ -1309,7 +1392,7 @@ const OUT_RAIL={mill:'rail1',cut:'rail2',cook:'rail3',chop:'rail4',fry:'rail5'},
 function target(){
  lesson=G.opened?!G.taught2||G.vip?.st===1&&!G.vips||!!G.has.sik&&!G.siks||!!G.has.mandu&&!G.mandus:!G.best;
  const m=G.me,has=k=>m.carry.some(i=>i.k===k),all=openPads(),p=recommendedPad([...all,...deals()]);
- if(G.has.shop2&&(!G.cafe.sold||m.x>=24||has('wf'))){lesson=!G.cafe.sold;if(m.carry.length>=capOf(m)&&!has('wf')&&!has('t'))return workStep();return cafeTarget()}
+ if(G.has.shop2&&(!G.cafe.waffles||!G.cafe.lattes||m.x>=24||has('wf')||has('lt')||has('cb')||has('mu'))){lesson=!G.cafe.waffles||!G.cafe.lattes;if(m.carry.length>=capOf(m)&&!['wf','lt','t','b','cb','mu'].some(has))return workStep();return cafeTarget()}
  // 새 판: 먼저 지게를 사고, 떡메 → 칼 → 국자토끼를 고용합니다. 이미 떡메를 고용한 저장은 되돌리지 않습니다.
  const coreId=!G.opened&&(!G.has.cap1&&!lv('mill')?'cap1':['mill','cut','cook'].find(id=>!lv(id))),core=coreId&&all.find(p=>p.id===coreId&&!p.lock);
  {const l=all.find(p=>p.lock&&Math.hypot(p.x-m.x,p.z-m.z)<.95);if(l&&!(m.sp>1.2))return[m,`도장이 더 필요합니다: ${undone(l.id)[0].goal}`]}
@@ -1391,12 +1474,20 @@ function draw(dt,now){
  gauge(bars[13],MAN_POS.steamX,1.35+G.steam.in.length*.2,MAN_POS.steamZ,G.steam.in.length?G.tM:-1,0xffffff);
  if(G.has.shop2){const c=G.cafe;
   grid(c.supply,26.2,.36,3.5,3,2,.54,.48,.23,dt);grid(c.input,28.3,.36,.25,2,2,.5,.44,.23,dt);
-  grid(c.out,32.3,.36,.15,3,2,.59,.55,.19,dt);grid(c.counter,35,.99,-2.3,6,2,.62,.54,.19,dt);
+  grid(c.out,32.3,.36,.15,3,2,.59,.55,.19,dt);
+  if(G.has.cafeCoffee){grid(c.counter.filter(i=>i.k==='wf'),33.5,1.07,-2.3,4,2,.57,.5,.19,dt);grid(c.counter.filter(i=>i.k==='lt'),36.7,1.07,-2.3,4,2,.46,.45,.32,dt);
+   grid(c.soup,26.2,.36,7.35,3,2,.55,.48,.29,dt);
+   grid(c.soupIn,30.58,.36,7.8,1,2,1,.47,.29,dt);grid(c.beanIn,31.35,.36,7.8,1,2,1,.44,.19,dt);grid(c.milkIn,32.1,.36,7.8,1,2,1,.44,.32,dt);
+   grid(c.latteOut,35.9,.36,7.8,3,2,.50,.49,.32,dt);
+   gauge(bars[16],33.6,2.25,7.8,c.soupIn.length&&c.beanIn.length&&c.milkIn.length&&near(m,AT.cafeCoffee)?c.latteWork:-1,0x73c8b5);
+  }else{grid(c.counter,35,1.07,-2.3,6,2,.62,.54,.19,dt);if(bars[16].g)bars[16].g.visible=false}
+  if(G.has.cafeBeans)grid(c.beans,29.5,.36,11.95,4,2,.44,.43,.19,dt);
+  if(G.has.cafeDairy)grid(c.milk,37.2,.36,11.95,4,2,.42,.43,.32,dt);
   gauge(bars[15],29.6,2.25,.25,c.input.length&&near(m,AT.cafeBake)?c.work:-1,0xf3b85b);
   const n=c.pile>0?Math.max(1,bills(c.pile)):0;for(let i=0;i<n;i++)put('bill',37.6+(i%4-1.5)*.49,.36+(i/12|0)*.08,1.8+((i%12/4|0)-1)*.32,0,.95);
   // 먼 가게의 손님은 상태만 계산하고 실제 캐릭터는 가까운 화면에서만 생성합니다.
-  if(m.x>17)for(const o of c.customers){const d=getDoll(o,()=>doll(KINDS[o.kind],COATS[o.id*4|0]));pose(d,o,0,now);smile(d,!!o.out,dt);if(o.out)put('wf',o.x+Math.sin(d.rotation.y)*.4,.55,o.z+Math.cos(d.rotation.y)*.4)}
- }else if(bars[15].g)bars[15].g.visible=false;
+  if(m.x>17)for(const o of c.customers){const d=getDoll(o,()=>doll(KINDS[o.kind],COATS[o.id*4|0]));pose(d,o,0,now);smile(d,!!o.out,dt);if(o.out)put(o.food||'wf',o.x+Math.sin(d.rotation.y)*.4,.55,o.z+Math.cos(d.rotation.y)*.4)}
+ }else{if(bars[15].g)bars[15].g.visible=false;if(bars[16].g)bars[16].g.visible=false;}
  {const v=G.vip,on=v?.st===1;if(on)vipBoard(vipNeed('b'),vipNeed('p'),vipNeed('y'));if(vipB){vipB.visible=on&&!atTitle;vipB.position.set(VT.x,2.9,VT.z-1)}
   if(v){const w=VIPS[v.w];for(let i=0;i<w.n;i++){const d=getDoll('vip'+v.w+i,()=>vipDoll(w.kind,i)),o=i-(w.n-1)/2,sit=v.st===1||v.st===2,cs=Math.cos(v.dir),sn=Math.sin(v.dir),back=sit?0:Math.abs(o)*.6;pose(d,{x:v.x+cs*o*.95-sn*back,z:v.z-sn*o*.95-cs*back,dir:v.dir,walk:v.walk},0,now+i);smile(d,v.st===3||v.st===2&&v.tm<1.5,dt);d.body.rotation.x=v.st===2?.14+Math.sin(now*8+i)*.1:0;d.scale.setScalar(w.n>1?(i===1?.95:.72):1.2);if(sit)d.position.y=.12}}
   if(G.opened&&!cut&&!atTitle&&G.vip?.w!==2&&(G.has.shop2||!undone('shop2').length)){const d=getDoll('boss',()=>vipDoll('toad',0));pose(d,{x:15.45,z:-3.6,dir:.5,walk:0,sp:0},0,now);d.scale.setScalar(1.2)}} // 도장을 다 모으면 건물주가 계약 칸 옆에서 기다립니다
@@ -1424,7 +1515,7 @@ function draw(dt,now){
  puffs=puffs.filter(p=>{p.a+=dt*1.5;p.vy-=dt*11;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.position.y=Math.max(.1,p.m.position.y+p.vy*dt);p.m.material.opacity=1-p.a;if(p.a>=1){scene.remove(p.m);p.m.material.dispose();return false}return true});
  // 구매 칸
  const open=atTitle?[]:openPads();for(const[id,o]of padMesh)if(!open.some(p=>p.id===id)){scene.remove(o);o.material.map.dispose();padMesh.delete(id)}
- for(const p of open){let o=padMesh.get(p.id);const left=p.cost-(G.paid[p.id]||0);const mark=left+p.name+p.sub;if(!o){const tx=board(256,256,g=>drawPad(g,p,left));o=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,.05,p.z);o.last=mark;scene.add(o);padMesh.set(p.id,o)}
+ for(const p of open){let o=padMesh.get(p.id);const left=p.cost-(G.paid[p.id]||0);const mark=left+p.name+p.sub;if(!o){const tx=board(256,256,g=>drawPad(g,p,left));o=new T.Mesh(geo('plane',()=>new T.PlaneGeometry(1,1)),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x,p.id.startsWith('cafe')?.085:.05,p.z);o.last=mark;scene.add(o);padMesh.set(p.id,o)}
   if(o.last!==mark){o.last=mark;drawPad(o.material.map.image.getContext('2d'),p,left);o.material.map.needsUpdate=true}
   o.scale.setScalar(1.92+(!p.lock&&left<=G.money?Math.sin(now*5)*.07:0))}
  const tg=G.seen&&!cut&&!topGuideFinished()&&!stampIntro()?target():null,show=arrowOn(tg);arrow.visible=show;if(show){arrow.position.set(tg[0].x,2.5+Math.sin(now*5)*.2,tg[0].z);arrow.rotation.y=now*2}
@@ -1440,7 +1531,7 @@ function titleView(dt,now,y){
  const k=titleMix*titleMix*(3-2*titleMix),a=.34+Math.sin(now*.12)*.13,t=Math.tan(cam.fov*Math.PI/360),wide=cam.aspect>1,D=wide?18:clamp(4.4/(t*cam.aspect),18,32),s=wide?D*t*cam.aspect*.36:0;
  const look=new T.Vector3(.6-Math.cos(a)*s,wide?1.1:2.2,-4.3+Math.sin(a)*s),eye=new T.Vector3(Math.sin(a)*.88,.47,Math.cos(a)*.88).multiplyScalar(D).add(look);
  cam.position.lerp(eye,k);cam.lookAt(look.lerp(new T.Vector3(camX,y,camZ),1-k))}
-let low=0,d0=null;const bars=Array.from({length:16},()=>({}));
+let low=0,d0=null;const bars=Array.from({length:17},()=>({}));
 /* 카페 개업: 기존 shop2 저장 키와 가격은 유지하며 추가 결제 없이 바로 운영합니다. */
 function deal(){letGo();G.dealt=1;save();for(let i=0;i<5;i++)puff(34+(i-2)*2,-1+i%2*2,[0xffd968,0x4b9c85,0x7cc24a][i%3]);sfx.open();
  show('달토끼 카페 개업!',`떡국 ${G.sold.toLocaleString('ko-KR')}그릇을 팔아 카페를 열었어요!\n\n본점의 여유 가래떡을 골목 받침에서 집고 떡로플 기계에 굽고, 포장 손님에게 판매하세요.`,'카페 둘러보기',()=>{G.me.x=26.2;G.me.z=4.7;G.me.vx=G.me.vz=0;save()})}
@@ -1498,7 +1589,7 @@ function unlockUi(hold=false){
  if(now>=unlockUntil||!el.hidden&&G.has[unlockNow]){unlockQueue=unlockQueue.filter(id=>!G.has[id]); // 이미 산 것은 알리지 않습니다
   if(unlockQueue.length){unlockNow=unlockQueue.shift();text(el,`${PADS.find(p=>p.id===unlockNow).name} 구매가 열렸어요! ${AREA_MESSAGES[unlockNow]}`);unlockUntil=now+5.5;el.hidden=false}else{unlockUntil=now;el.hidden=true}}
  return!el.hidden}
-const GOODS_NAME={r:'벼',t:'가래떡',s:'떡국떡',z:'애호박',c:'당근',k:'김',e:'달걀',zc:'썬 애호박',cc:'썬 당근',kc:'썬 김',zf:'볶은 애호박',cf:'볶은 당근',kf:'김자반',jf:'지단',b:'떡국',h:'배추',p:'만두',y:'식혜',d:'빈 그릇',rc:'식혜용 벼',g:'고추',m:'김치',wf:'떡로플'};
+const GOODS_NAME={r:'벼',t:'가래떡',s:'떡국떡',z:'애호박',c:'당근',k:'김',e:'달걀',zc:'썬 애호박',cc:'썬 당근',kc:'썬 김',zf:'볶은 애호박',cf:'볶은 당근',kf:'김자반',jf:'지단',b:'떡국',h:'배추',p:'만두',y:'식혜',d:'빈 그릇',rc:'식혜용 벼',g:'고추',m:'김치',wf:'떡로플',cb:'원두',mu:'우유',lt:'떡국라떼'};
 function infoUi(){
  const m=G.me,nearby=openPads().filter(p=>dist(p,m)<3.3).sort((a,b)=>dist(a,m)-dist(b,m))[0],el=$('padInfo');
  el.hidden=!nearby;if(nearby){el.style.setProperty('--pad',padColor(nearby));text($('padTitle'),nearby.name+' · '+nearby.sub);text($('padDetail'),nearby.lock?'도장 필요':won(Math.max(0,nearby.cost-(G.paid[nearby.id]||0)),1)+' 남음 · '+(G.money>=nearby.cost-(G.paid[nearby.id]||0)?'구매 칸에 서기':'돈을 모아 구매하기'))}
@@ -1528,7 +1619,7 @@ function stampIntro(){
  G.notified['stampIntro:'+next.id]=1;G.stampIntroUntil=G.time+5;G.stampIntroMessage=next.msg;
  return next.msg;
 }
-function ui(){const notice=stampIntro(),finish=topGuideFinished();const news=unlockUi(!!notice||finish);infoUi();const t=G.seen&&!cut?target():null;pick=t?.[4]||null;teamDot();text($('name'),G.has.shop2?(G.me.x>=24?'달토끼 카페':'달토끼 본점'):G.opened?'달토끼 떡국집':'달토끼 포장마차');stampUi();const timed=timedBuyHint(t,news||!!notice||finish),tip=!!(t&&t[1])&&timed;$('hint').hidden=news||!notice&&!finish&&(!tip||(gainT>0&&!t?.[2]));if(finish)text($('hint'),TOP_GUIDE_END);else if(notice)text($('hint'),notice);else if(t)text($('hint'),t[1]);$('menu').hidden=!G.price&&!(G.has.shop2&&G.me.x>=24);if(G.has.shop2&&G.me.x>=24)text($('menu'),`떡로플 ${won(CAFE.price)} · 판매 ${G.cafe.sold.toLocaleString('ko-KR')}개`);else if(G.price)text($('menu'),G.opened?`포장 ${won(G.price)} · 자리 ${won(G.price*HALL_X)}`:`한 그릇 ${won(G.price)}${G.kinds?` · 고명 ${G.kinds}가지`:''}`)}
+function ui(){const notice=stampIntro(),finish=topGuideFinished();const news=unlockUi(!!notice||finish);infoUi();const t=G.seen&&!cut?target():null;pick=t?.[4]||null;teamDot();text($('name'),G.has.shop2?(G.me.x>=24?'달토끼 카페':'달토끼 본점'):G.opened?'달토끼 떡국집':'달토끼 포장마차');stampUi();const timed=timedBuyHint(t,news||!!notice||finish),tip=!!(t&&t[1])&&timed;$('hint').hidden=news||!notice&&!finish&&(!tip||(gainT>0&&!t?.[2]));if(finish)text($('hint'),TOP_GUIDE_END);else if(notice)text($('hint'),notice);else if(t)text($('hint'),t[1]);$('menu').hidden=!G.price&&!(G.has.shop2&&G.me.x>=24);if(G.has.shop2&&G.me.x>=24)text($('menu'),G.has.cafeCoffee?`떡로플 ${won(CAFE.price)} · 라떼 ${won(CAFE.lattePrice)}`:`떡로플 ${won(CAFE.price)} · 판매 ${G.cafe.sold.toLocaleString('ko-KR')}개`);else if(G.price)text($('menu'),G.opened?`포장 ${won(G.price)} · 자리 ${won(G.price*HALL_X)}`:`한 그릇 ${won(G.price)}${G.kinds?` · 고명 ${G.kinds}가지`:''}`)}
 /* 도장: 위쪽에는 작은 칸 다섯 개, 누르면 여권이 펼쳐집니다. 칸 둘레의 노란 띠가 얼마나 찼는지 보여 줍니다 */
 const el2=(tag,cls,s='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=s;return e};
 let pg=0;const nowPg=()=>G.has.shop2&&G.dealt?2:G.taught2?1:0;
@@ -1604,7 +1695,7 @@ const ending=()=>show('달토끼 떡국집 개업',`포장마차에서 떡국 ${
 /* 쌓아 둔 재료도 저장합니다. 물건은 이름만 이어 적고, 떡국은 올린 고명을 숫자 하나로 적습니다 */
 const jar=a=>a.map(i=>i.km?'pm':i.k==='b'?'b'+TOPS.reduce((n,k,q)=>n+(i.on?.[k]?1<<q:0),0):i.k).join();
 const unjar=s=>String(s||'').split(',').flatMap(w=>w[0]==='b'?[{k:'b',t:1,on:Object.fromEntries(TOPS.filter((_,q)=>w.slice(1)>>q&1).map(k=>[k,true]))}]:w==='pm'?[{k:'p',t:1,km:1}]:H[w]?[{k:w,t:1}]:[]);
-const PILES={cafeSupply:g=>g.cafe.supply,cafeInput:g=>g.cafe.input,cafeOut:g=>g.cafe.out,cafeCounter:g=>g.cafe.counter,rack:g=>g.rack,cutI:g=>g.cut.in,cutO:g=>g.cut.out,chopI:g=>g.chop.in,chopO:g=>g.chop.out,fryI:g=>g.fry.in,fryO:g=>g.fry.out,potS:g=>g.pot.s,potZ:g=>g.pot.z,potC:g=>g.pot.c,potK:g=>g.pot.k,potJ:g=>g.pot.j,table:g=>g.table,hallStock:g=>g.hallStock,counter:g=>g.counter,eggs:g=>g.eggs,mill:g=>g.mill,sink:g=>g.sink,me:g=>g.me.carry,wrapI:g=>g.wrap.in,stI:g=>g.steam.in,stO:g=>g.steam.out,veg:g=>g.veg,kim:g=>g.kim,sikI:g=>g.sik.in,sikO:g=>g.sik.out};
+const PILES={cafeSupply:g=>g.cafe.supply,cafeInput:g=>g.cafe.input,cafeOut:g=>g.cafe.out,cafeCounter:g=>g.cafe.counter,cafeBeanStock:g=>g.cafe.beans,cafeMilkStock:g=>g.cafe.milk,cafeSoupStock:g=>g.cafe.soup,cafeBeanIn:g=>g.cafe.beanIn,cafeMilkIn:g=>g.cafe.milkIn,cafeSoupIn:g=>g.cafe.soupIn,cafeLatteOut:g=>g.cafe.latteOut,rack:g=>g.rack,cutI:g=>g.cut.in,cutO:g=>g.cut.out,chopI:g=>g.chop.in,chopO:g=>g.chop.out,fryI:g=>g.fry.in,fryO:g=>g.fry.out,potS:g=>g.pot.s,potZ:g=>g.pot.z,potC:g=>g.pot.c,potK:g=>g.pot.k,potJ:g=>g.pot.j,table:g=>g.table,hallStock:g=>g.hallStock,counter:g=>g.counter,eggs:g=>g.eggs,mill:g=>g.mill,sink:g=>g.sink,me:g=>g.me.carry,wrapI:g=>g.wrap.in,stI:g=>g.steam.in,stO:g=>g.steam.out,veg:g=>g.veg,kim:g=>g.kim,sikI:g=>g.sik.in,sikO:g=>g.sik.out};
 const spot=p=>p.k+p.x.toFixed(2)+','+p.z.toFixed(2);
 function goods(){const o={p:{},b:{},s:{}};for(const k in PILES)o.p[k]=jar(PILES[k](G));for(const k in G.belt)o.b[k]=G.belt[k].map(b=>[+b.d.toFixed(2),jar(b.its)]);for(const a of G.staff)o.s[a.role+a.i]=jar(a.carry);
  const m=new Map(G.plants.map(p=>[spot(p),p]));o.g=plots().map(p=>{const q=m.get(spot(p));return q?+q.t.toFixed(2):+p.t.toFixed(2)});o.rem=plots().map(p=>m.get(spot(p))?.rem??0); // 성장 진행률을 0~1로 저장
@@ -1612,9 +1703,9 @@ function goods(){const o={p:{},b:{},s:{}};for(const k in PILES)o.p[k]=jar(PILES[
  return o}
 function ungoods(o){if(!o?.p)return;for(const k in PILES)PILES[k](G).push(...unjar(o.p[k]).filter(i=>i.k!=='d'&&i.k!=='w'));for(const k of['bowl1','bowl2'])for(const[,s]of o.b?.[k]||[])G.table.push(...unjar(s));for(const k in G.belt)G.belt[k].push(...(o.b?.[k]||[]).map(([d,s])=>({d,its:unjar(s)})).filter(b=>b.its.length));const was={haul0:'rice',haul1:'farm',haul2:'hen',serve0:'serve',serve1:'clean'};for(const a of G.staff)a.carry.push(...unjar(o.s?.[a.role+a.i]??o.s?.[was[a.role+a.i]]).filter(i=>i.k!=='d'&&i.k!=='w'));
  if(o.g?.length===G.plants.length)G.plants.forEach((p,i)=>{const v=o.g[i];p.t=clamp(v>=10?v-10:v,0,1);if(p.t>=1&&o.rem?.[i]>0)p.rem=Math.min(4,o.rem[i])});}
-const pack=()=>({v:12,cafe:{sold:G.cafe.sold,earned:G.cafe.earned,work:G.cafe.work},goods:goods(),topped:G.topped,notified:G.notified,price:G.price,kinds:G.kinds,money:G.money+G.pile+G.till+G.cafe.pile+G.cust.reduce((n,c)=>n+(c.out?0:c.due),0)+G.guests.reduce((n,c)=>n+(c.seat&&c.seat.st<3?0:c.due),0),opened:G.opened,taught2:G.taught2,mandus:G.mandus,siks:G.siks,vips:G.vips,dealt:G.dealt,earned:G.earned,sold:G.sold,time:G.time,has:G.has,crew:G.crew,paid:G.paid,best:G.best,st:G.st,taught:G.taught,seen:G.seen});function save(){if(atTitle)return;/* 타이틀 뒤의 장사는 구경거리라 저장하지 않습니다 */try{localStorage.setItem(MODES[mode].key,JSON.stringify(pack()))}catch{}}
-function load(d){if(![2,3,4,5,6,7,8,9,10,11,12].includes(d?.v))return false;G=Object.assign(blank(),d);
- G.cafe={...cafeBlank(),sold:Math.max(0,d.cafe?.sold||0),earned:Math.max(0,d.cafe?.earned||0),work:clamp(d.cafe?.work||0,0,.999)};
+const pack=()=>({v:13,cafe:{sold:G.cafe.sold,waffles:G.cafe.waffles,lattes:G.cafe.lattes,earned:G.cafe.earned,work:G.cafe.work,latteWork:G.cafe.latteWork,beanClock:G.cafe.beanClock,milkClock:G.cafe.milkClock,soupClock:G.cafe.soupClock},goods:goods(),topped:G.topped,notified:G.notified,price:G.price,kinds:G.kinds,money:G.money+G.pile+G.till+G.cafe.pile+G.cust.reduce((n,c)=>n+(c.out?0:c.due),0)+G.guests.reduce((n,c)=>n+(c.seat&&c.seat.st<3?0:c.due),0),opened:G.opened,taught2:G.taught2,mandus:G.mandus,siks:G.siks,vips:G.vips,dealt:G.dealt,earned:G.earned,sold:G.sold,time:G.time,has:G.has,crew:G.crew,paid:G.paid,best:G.best,st:G.st,taught:G.taught,seen:G.seen});function save(){if(atTitle)return;/* 타이틀 뒤의 장사는 구경거리라 저장하지 않습니다 */try{localStorage.setItem(MODES[mode].key,JSON.stringify(pack()))}catch{}}
+function load(d){if(![2,3,4,5,6,7,8,9,10,11,12,13].includes(d?.v))return false;G=Object.assign(blank(),d);
+ G.cafe={...cafeBlank(),sold:Math.max(0,d.cafe?.sold||0),waffles:Math.max(0,d.cafe?.waffles??d.cafe?.sold??0),lattes:Math.max(0,d.cafe?.lattes||0),earned:Math.max(0,d.cafe?.earned||0),work:clamp(d.cafe?.work||0,0,.999),latteWork:clamp(d.cafe?.latteWork||0,0,.999),beanClock:clamp(d.cafe?.beanClock||0,0,CAFE.beanSeconds),milkClock:clamp(d.cafe?.milkClock||0,0,CAFE.milkSeconds),soupClock:clamp(d.cafe?.soupClock||0,0,.8)};
  if(d.v<12&&G.has.shop2)G.dealt=0; // 이미 계약 완료한 기록에는 카페를 무료로 개업하고 안내를 한 번 표시합니다.
 
  if(d.v<10){G.has={...G.has};G.paid={...G.paid};for(const[id,cost]of[['can1',25000],['can2',120000]]){G.money+=(G.has[id]?cost:0)+(G.paid[id]||0);delete G.has[id];delete G.paid[id]}delete G.watered} // 삭제된 물뿌리개 구매액과 미납분을 환급
