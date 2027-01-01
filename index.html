@@ -305,16 +305,16 @@ const CREW=[
  {id:'mill',name:'떡메토끼',costs:[20000,80000,150000,300000,800000],x:-13.05,z:3.35,req:[]},
  {id:'cut',name:'칼토끼',costs:[60000,100000,200000,450000,1200000],x:-5,z:3.35,req:['#mill']},
  {id:'cook',name:'국자토끼',costs:[80000,130000,300000,700000,1800000],x:5.35,z:3.24,req:['#cut']},
- {id:'haul',name:'운반토끼',costs:[100000,200000,450000,1200000,5000000,8000000],up:[750000,1500000,2250000,3250000],x:-9.71,z:3.35,req:['#cook']},
+ {id:'haul',name:'운반토끼',costs:[100000,200000,450000,1200000,5000000,8000000],up:[750000,1500000,2250000,3250000],x:-11.30,z:-4.25,req:['#cook']},
  {id:'chop',name:'고명토끼',costs:[120000,190000,400000,1000000,2300000],x:-7.02,z:10.6,req:['field']},
  {id:'fry',name:'볶음토끼',costs:[140000,220000,450000,1100000,2700000],x:.15,z:10.64,req:['#chop']},
- {id:'wrap',name:'만두토끼',costs:[2000000,4000000,6000000,9000000,13000000],x:13.6,z:6.9,req:['mandu']},
- {id:'serve',name:'서빙토끼',costs:[4000000,5000000,7000000,9000000],up:[3750000,5500000,7500000,10000000],x:13.75,z:.81,req:['hall']}];
+ {id:'wrap',name:'만두토끼',costs:[2000000,4000000,6000000,9000000,13000000],x:15.45,z:7.2,req:['mandu']},
+ {id:'serve',name:'서빙토끼',costs:[4000000,5000000,7000000,9000000],up:[3750000,5500000,7500000,10000000],x:13.20,z:-3.45,req:['hall']}];
 
 
 /* 운반토끼와 서빙토끼는 한 마리씩 키웁니다. G.crew.haul은 마리마다의 단계 목록([2,1]이면 첫째 2단계, 둘째 1단계)이고, 나머지는 단계 숫자 하나입니다.
-   lv는 운반·서빙토끼면 마릿수, 나머지는 단계. 처음 세 작업토끼(FLOOR_HIRE)의 첫 고용만 구매 칸에서, 그 밖은 모두 토끼 관리 창에서 합니다 */
-const HAULERS=['haul','serve'],FLOOR_HIRE=['mill','cut','cook'],rankOf=a=>G.crew[a.role]?.[a.i]||1,teamMax=id=>TEAM_N+(id==='haul'?(G.has.mandu?1:0)+(G.has.chili?1:0):0); // 지금 고용할 수 있는 마릿수
+   lv는 운반·서빙토끼면 마릿수, 나머지는 단계. 8종 토끼의 첫 고용은 구매 칸에서, 추가 고용과 레벨업은 토끼 관리 창에서 합니다 */
+const HAULERS=['haul','serve'],FLOOR_HIRE=CREW.map(c=>c.id),rankOf=a=>G.crew[a.role]?.[a.i]||1,teamMax=id=>TEAM_N+(id==='haul'?(G.has.mandu?1:0)+(G.has.chili?1:0):0); // 지금 고용할 수 있는 마릿수
 const lv=id=>{const v=G.crew[id];return Array.isArray(v)?v.length:v||0}, meets=r=>r==='hall'?!!G.taught2:r[0]==='#'?lv(r.slice(1).split('@')[0])>=(+r.split('@')[1]||1):G.has[r]; // '#mill@5'는 떡메토끼 5단계
 // 두 솥/아궁이는 같은 레벨의 토끼 2마리를 한꺼번에 강화합니다.
 const doubleCrew=id=>id==='cook'&&G.has.pot2||id==='fry'&&G.has.fry2;
@@ -324,7 +324,7 @@ const padColor=p=>playerPad(p.id)?'#aa579d':p.crew?'#4c91ad':'#6c9e56';
 /* 토끼 관리 창에서 지금 할 수 있는 고용과 레벨업. to는 사고 나면 될 단계, i는 몇 번째 운반·서빙토끼인지 */
 function deals(){
  const o=[];for(const c of CREW){if(!c.req.every(meets))continue;const n=lv(c.id),add=p=>o.push({id:c.id,crew:1,deal:1,x:c.x,z:c.z,...p});
-  if(HAULERS.includes(c.id)){for(let i=0;i<n;i++){const l=G.crew[c.id][i];if(l<MAX_LV)add({i,to:l+1,cost:c.up[l-1],name:c.name+' '+(i+1)})}if(n<teamMax(c.id))add({i:n,to:1,cost:c.costs[n],name:c.name})}
+  if(HAULERS.includes(c.id)){for(let i=0;i<n;i++){const l=G.crew[c.id][i];if(l<MAX_LV)add({i,to:l+1,cost:c.up[l-1],name:c.name+' '+(i+1)})}if(n>0&&n<teamMax(c.id))add({i:n,to:1,cost:c.costs[n],name:c.name})}
   else if(n?n<MAX_LV:!FLOOR_HIRE.includes(c.id))add({to:n+1,cost:crewCost(c),name:c.name+(doubleCrew(c.id)?' 2마리':'')})}
  return o}
 /* 고명 손질: 애호박 z, 당근 c, 김 k 는 썰고(zc) 볶습니다(zf). 달걀 e 는 부치면 바로 고명(jf)이 되고, 하나로 EGG_X 그릇에 올립니다 */
@@ -598,7 +598,7 @@ function brain(a,dt,sp){
 const DEPOSIT={shop:'보증금',shop2:'개업 비용'}; // 도장을 모아야 돈을 낼 수 있는 칸
 function openPads(){
  const o=PADS.filter(p=>!G.has[p.id]&&p.req.every(meets)).map(p=>({...p}));
- for(const c of CREW)if(FLOOR_HIRE.includes(c.id)&&!lv(c.id)&&c.req.every(meets))o.push({...c,cost:crewCost(c),crew:1,sub:doubleCrew(c.id)?'2마리 고용':'고용하기'}); for(const p of o)if(DEPOSIT[p.id]){const n=undone(p.id).length,total=pageOf(p.id).length-1;p.lock=n>0;p.sub=`도장 ${total-n}/${total}`}
+ for(const c of CREW)if(FLOOR_HIRE.includes(c.id)&&!lv(c.id)&&c.req.every(meets))o.push({...c,cost:crewCost(c),crew:1,to:1,...(HAULERS.includes(c.id)?{i:0}:{}),sub:doubleCrew(c.id)?'2마리 고용':'고용하기'}); for(const p of o)if(DEPOSIT[p.id]){const n=undone(p.id).length,total=pageOf(p.id).length-1;p.lock=n>0;p.sub=`도장 ${total-n}/${total}`}
  return o}
 function stepPads(dt){
  const m=G.me;if(m.sp>1.2)return;for(const p of openPads()){if(Math.hypot(p.x-m.x,p.z-m.z)>.95)continue;if(p.lock)return;
@@ -1074,6 +1074,7 @@ const ICON={mill:g=>{bunny(g,-28);rr(g,22,-34,40,26,6);rr(g,37,-8,10,44,4)},cut:
  lane2:g=>{for(const x of[-36,0,36]){P(g,()=>{g.moveTo(x-17,34);g.quadraticCurveTo(x-17,-8,x,-8);g.quadraticCurveTo(x+17,-8,x+17,34);g.closePath()});el(g,x,-24,14,14)}},
  get lane1(){return this.lane2},get lane3(){return this.lane2},get lane4(){return this.lane2},
  shop:g=>{rr(g,-44,-8,88,44,4);P(g,()=>{g.moveTo(-62,-6);g.quadraticCurveTo(-36,-14,-30,-42);g.lineTo(30,-42);g.quadraticCurveTo(36,-14,62,-6);g.closePath()});g.fillStyle='#3a4a2c';g.beginPath();g.roundRect(-14,6,28,30,4);g.fill();g.fillStyle='#fff'}};
+Object.assign(ICON,{haul:g=>{bunny(g,-28);g.save();g.translate(43,3);g.scale(.46,.75);pack3(g);g.restore()},chop:g=>{bunny(g,-28);g.save();g.translate(42,-12);g.rotate(.25);rr(g,-11,-26,22,36,4);rr(g,-4,10,8,29,3);g.restore()},fry:g=>{bunny(g,-28);el(g,34,6,25,15);rr(g,50,4,24,8,3)},wrap:g=>{bunny(g,-28);g.save();g.translate(40,0);g.rotate(.3);rr(g,-10,-30,20,60,7);rr(g,-4,-42,8,12,3);rr(g,-4,30,8,12,3);g.restore()},serve:g=>{bunny(g,-28);el(g,39,17,27,9);P(g,()=>{g.arc(39,10,20,Math.PI,0);g.closePath()});el(g,39,-11,5,5)}});
 for(const[k,i]of[['wr','wr1'],['wz','wr1'],['wc','wr1'],['wh','wr1'],['wk','wk1'],['we','we1'],['xm','xm1'],['xc','xc1'],['xk','xk1'],['xf','xf1']])for(const n of[1,2,3])ICON[k+n]=ICON[i];
 const outlined=(g,s,x,y,size,max,col='#fff',font='')=>{g.font=font?font.replace('40px',size+'px'):size+'px '+FONT;g.lineJoin='round';g.lineWidth=size*.24;g.strokeStyle='#2c4a5e';g.strokeText(s,x,y,max);g.fillStyle=col;g.fillText(s,x,y,max)};
 const cash=(g,x,y,s)=>{g.save();g.translate(x,y);g.rotate(-.18);g.scale(s,s);g.lineWidth=4;g.strokeStyle='#14612c';for(const d of[6,0]){g.fillStyle=d?'#2f9e4c':'#5fd66b';g.beginPath();g.roundRect(-28+d,-17+d,56,34,5);g.fill();g.stroke()}g.fillStyle='#d8f7c4';g.beginPath();g.arc(0,0,9,0,TAU);g.fill();g.restore()};
@@ -1601,7 +1602,7 @@ const STAMP_INTROS=[
  {id:'top',ready:()=>lv('cook')>0,msg:'고명 스탬프에 도전해 봐요!\n떡국에 고명을 올려 더 비싸게 팔고, 네 가지 고명을 모두 올려 보세요.'},
  {id:'boom',ready:()=>G.best>0,msg:'번성 스탬프에 도전해 봐요!\n손님 줄을 다섯 줄까지 늘려 더 많은 손님을 맞이해 봐요.'},
  {id:'shop',ready:()=>!undone('shop').length,msg:'가게로 확장할 수 있어요! 🎉\n도장을 모두 모았으니 보증금을 내고 떡국집을 열어 봐요.'},
- {id:'serve',ready:()=>G.taught2,msg:'서빙 스탬프에 도전해 봐요!\n토끼 관리에서 서빙토끼 네 마리를 고용해 음식 나르기와 계산을 맡겨 보세요.'},
+ {id:'serve',ready:()=>G.taught2,msg:'서빙 스탬프에 도전해 봐요!\n서빙토끼 첫 고용은 가게 왼쪽 위 칸에서, 나머지는 토끼 관리에서 해 보세요.'},
  {id:'sik',ready:()=>G.has.hall2,msg:'후식 스탬프에 도전해 봐요!\n식혜 항아리를 설치해 손님에게 달콤한 식혜를 대접해 보세요.'},
  {id:'mandu',ready:()=>G.has.hall2,msg:'만두 스탬프에 도전해 봐요!\n만두 주방에서 찐만두를 만들어 손님에게 팔아 봐요.'},
  {id:'vip',ready:()=>G.has.hall4&&G.has.sik&&G.has.mandu,msg:'단골 스탬프에 도전해 봐요!\n귀빈실을 열고 특별 손님 세 팀을 대접해 보세요.'},
@@ -1661,6 +1662,7 @@ const FACE=(()=>{const K='stroke="#3a2018" stroke-width="2.5" stroke-linejoin="r
   return`<svg viewBox="0 -4 102 102" aria-hidden="true">${behind}<g ${K} fill="#fff"><ellipse cx="38" cy="22" rx="8.5" ry="21" transform="${L}"/><ellipse cx="62" cy="22" rx="8.5" ry="21" transform="${R}"/></g><g fill="#ffb3b3"><ellipse cx="38" cy="23" rx="3.8" ry="14" transform="${L}"/><ellipse cx="62" cy="23" rx="3.8" ry="14" transform="${R}"/></g><path d="M27 120V94q0-20 23-20t23 20v26z" fill="${id==='mill'?'@A':'@K'}" ${K}/>${body}<ellipse cx="50" cy="55" rx="24" ry="20.5" fill="#fff" ${K}/><circle cx="41" cy="55" r="3" fill="#3a2018"/><circle cx="59" cy="55" r="3" fill="#3a2018"/><path d="M47 61h6l-3 3z" fill="#e4512f"/><circle cx="35" cy="62" r="3" fill="#ffc9c0"/><circle cx="65" cy="62" r="3" fill="#ffc9c0"/>${top}</svg>`.replaceAll('@K',hex(c)).replaceAll('@A',hex(lite(c)))}})();
 const teamDot=()=>{const b=$('teamB'),on=!!pick;b.hidden=!G.taught;b.classList.toggle('glow',on);$('teamN').hidden=!deals().some(p=>p.cost<=G.money)};
 const samePick=p=>!!(pick&&p&&p.id===pick.id&&p.i===pick.i&&p.to===pick.to);
+function floorHireText(c){const place=c.id==='haul'?'꽃신 왼쪽':c.id==='serve'?'가게 왼쪽 위':c.id==='wrap'?'만두 빚기 칸 아래':'작업대 앞';return `${place} 고용 칸에 서서 고용해요 · ${man(Math.max(0,crewCost(c)-(G.paid[c.id]||0)))}`}
 function teamUi(){
  text($('teamM'),'보유금 '+man(G.money));for(let i=0;i<3;i++)$('tb'+i).setAttribute('aria-selected',i===teamTab);teamDeals=deals();
  const btn=(p,s,hire)=>`<button class="tBuy${hire?' hire':''}" data-k="${teamDeals.indexOf(p)}" ${p.cost>G.money?'disabled':''}>${s} · ${man(p.cost)}</button>`;
@@ -1669,9 +1671,9 @@ function teamUi(){
  for(const id of TEAM_TABS[teamTab]){const c=CREW.find(c=>c.id===id),n=lv(id),open=c.req.every(meets);
   if(!open&&!n){s+=card(id,c.name,0,'잠김',TEAM_LOCK[id]);continue}
   if(HAULERS.includes(id)){for(let i=0;i<n;i++){const l=G.crew[id][i];s+=card(id,`${c.name} ${i+1}`,l,level(l),teamStat(id,l),teamDeals.find(p=>p.id===id&&p.i===i&&p.to>1),work)}
-   const p=teamDeals.find(p=>p.id===id&&p.to===1);if(p)s+=n?`<li class="tMore${samePick(p)?' pick':''}">${btn(p,`+ ${c.name} 고용하기`,1)}</li>`:card(id,c.name,0,'아직 없음',TEAM_JOB[id],p)}
+   const p=teamDeals.find(p=>p.id===id&&p.to===1);if(p)s+=`<li class="tMore${samePick(p)?' pick':''}">${btn(p,`+ ${c.name} 고용하기`,1)}</li>`;else if(!n)s+=card(id,c.name,0,'아직 없음',floorHireText(c))}
   else if(n)s+=card(id,c.name+(doubleCrew(id)?' 2마리':''),n,level(n),teamStat(id,n),teamDeals.find(p=>p.id===id),work);
-  else s+=card(id,c.name,0,'아직 없음',FLOOR_HIRE.includes(id)?`작업대 앞 구매 칸에 서서 고용해요 · ${man(crewCost(c))}`:TEAM_JOB[id],teamDeals.find(p=>p.id===id))}
+  else s+=card(id,c.name,0,'아직 없음',floorHireText(c),teamDeals.find(p=>p.id===id))}
  $('teamL').innerHTML=s}
 const teamGo=i=>{teamTab=i;teamUi();$('teamL').scrollTop=0;$('teamL').querySelector('.pick')?.scrollIntoView({block:'nearest'})};
 function openTeam(){wake();letGo();$('team').hidden=false;teamGo(pick?TEAM_TABS.findIndex(t=>t.includes(pick.id)):teamTab);$('teamX').focus({preventScroll:true})}
